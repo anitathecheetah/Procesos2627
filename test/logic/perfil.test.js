@@ -95,3 +95,12 @@ test("cross: la carrera lo guarda", async () => {
   assert.equal((await s.crear("a", base)).cross, false);
   assert.equal((await s.crear("a", { ...base, cross: "on" })).cross, true);
 });
+
+test("persiste ambos apellidos por separado y conserva el texto conjunto", async () => {
+  const s = servicio();
+  await s.guardar("u1", { apellido1: "de la Cruz", apellido2: "Soto" });
+  const { apellido1, apellido2, apellidos } = await s.obtener("u1");
+  assert.deepEqual({ apellido1, apellido2, apellidos }, {
+    apellido1: "de la Cruz", apellido2: "Soto", apellidos: "de la Cruz Soto",
+  });
+});

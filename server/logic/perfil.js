@@ -83,9 +83,13 @@ export function crearServicioPerfil({ repos, hoy = hoyEnEspana, clubConocido = n
         .filter((b) => b.nombre);
       if (bicis.some((b) => !TIPOS_BICI.includes(b.tipo))) throw new ErrorLogica("DATOS_INVALIDOS", `El tipo de bici debe ser uno de: ${TIPOS_BICI.join(", ")}`);
       const club = texto(datos.club, "El club", 80);
+      const separados = Object.hasOwn(datos, "apellido1") || Object.hasOwn(datos, "apellido2");
+      const apellido1 = separados ? texto(datos.apellido1, "El primer apellido", 40) : "";
+      const apellido2 = separados ? texto(datos.apellido2, "El segundo apellido", 40) : "";
       const perfil = {
         nombre: texto(datos.nombre, "El nombre", 60),
-        apellidos: texto(datos.apellidos, "Los apellidos", 80),
+        ...(separados ? { apellido1, apellido2 } : {}),
+        apellidos: separados ? [apellido1, apellido2].filter(Boolean).join(" ") : texto(datos.apellidos, "Los apellidos", 80),
         club: (clubConocido && (await clubConocido(club))) || club, // si es uno conocido se guarda con su nombre oficial
         fechaNacimiento: fecha(datos.fechaNacimiento, hoy()),
         alturaCm: numero(datos.alturaCm, "La altura (cm)", { min: 100, max: 230 }),

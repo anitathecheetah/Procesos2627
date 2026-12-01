@@ -20,7 +20,7 @@ test("perfil → formulario y vuelta: no pierde datos", () => {
 
 test("textoEdad", () => { assert.equal(textoEdad(25), "25 años"); assert.equal(textoEdad(null), ""); });
 
-test("los dos apellidos son campos distintos en el formulario y uno solo en la API", () => {
+test("mantiene el texto conjunto para compatibilidad con los perfiles antiguos", () => {
   assert.equal(perfilDesdeFormulario({ apellido1: " Gil ", apellido2: "Pérez" }).apellidos, "Gil Pérez");
   assert.equal(perfilDesdeFormulario({ apellido1: "Gil", apellido2: "" }).apellidos, "Gil");
   assert.deepEqual(separarApellidos("Gil  Pérez"), { apellido1: "Gil", apellido2: "Pérez" });
@@ -31,4 +31,12 @@ test("los dos apellidos son campos distintos en el formulario y uno solo en la A
 test("textoEstadoClub avisa solo si el club está pendiente de validar", () => {
   assert.match(textoEstadoClub({ clubPendiente: true }), /pendiente/);
   assert.equal(textoEstadoClub({ clubPendiente: false }), "");
+});
+
+test("conserva los apellidos compuestos en sus campos al volver a cargar", () => {
+  const entrada = { apellido1: "de la Cruz", apellido2: "Soto" };
+  const perfil = perfilDesdeFormulario(entrada);
+  assert.equal(perfil.apellidos, "de la Cruz Soto");
+  const { apellido1, apellido2 } = formularioDesdePerfil(perfil);
+  assert.deepEqual({ apellido1, apellido2 }, entrada);
 });
