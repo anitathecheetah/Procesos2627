@@ -84,8 +84,9 @@ export function crearServicioPerfil({ repos, hoy = hoyEnEspana, clubConocido = n
       if (bicis.some((b) => !TIPOS_BICI.includes(b.tipo))) throw new ErrorLogica("DATOS_INVALIDOS", `El tipo de bici debe ser uno de: ${TIPOS_BICI.join(", ")}`);
       const club = texto(datos.club, "El club", 80);
       const separados = Object.hasOwn(datos, "apellido1") || Object.hasOwn(datos, "apellido2");
-      const apellido1 = separados ? texto(datos.apellido1, "El primer apellido", 40) : "";
-      const apellido2 = separados ? texto(datos.apellido2, "El segundo apellido", 40) : "";
+      const apellido1 = separados ? texto(datos.apellido1, "El primer apellido", 80) : "";
+      const apellido2 = separados ? texto(datos.apellido2, "El segundo apellido", 80) : "";
+      if ([apellido1, apellido2].filter(Boolean).join(" ").length > 80) throw new ErrorLogica("DATOS_INVALIDOS", "Los apellidos no pueden tener más de 80 caracteres");
       const perfil = {
         nombre: texto(datos.nombre, "El nombre", 60),
         ...(separados ? { apellido1, apellido2 } : {}),
