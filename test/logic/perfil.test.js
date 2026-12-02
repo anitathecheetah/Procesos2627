@@ -104,3 +104,18 @@ test("persiste ambos apellidos por separado y conserva el texto conjunto", async
     apellido1: "de la Cruz", apellido2: "Soto", apellidos: "de la Cruz Soto",
   });
 });
+
+test("un perfil antiguo con apellidos largos se puede cargar y volver a guardar", async () => {
+  const s = servicio();
+  const apellidos = "Fernández de la Cruz y González de Santa María Ortega Soto"; // 58 caracteres: válido cuando eran un solo texto
+  await s.guardar("u1", { apellidos });
+  // El formulario separa el texto antiguo: la primera palabra y el resto (48 caracteres)
+  const [apellido1, ...resto] = (await s.obtener("u1")).apellidos.split(" ");
+  const guardado = await s.guardar("u1", { club: "Otro club", apellido1, apellido2: resto.join(" ") });
+  assert.equal(guardado.apellidos, apellidos);
+});
+
+test("los apellidos separados no pueden superar 80 caracteres en conjunto", async () => {
+  const s = servicio();
+  await assert.rejects(s.guardar("u1", { apellido1: "a".repeat(40), apellido2: "b".repeat(41) }), codigo("DATOS_INVALIDOS"));
+});
