@@ -7,7 +7,7 @@ import { crearCifradorBcrypt } from "../../server/logic/cifrador.js";
 
 async function arrancar() {
   const repositorio = crearRepositorioMemoria();
-  const hash = await crearCifradorBcrypt().cifrar("secreta123");
+  const hash = await crearCifradorBcrypt().cifrar("Secreta1234");
   await repositorio.crear({ id: "u1", nombre: "Ana", email: "ana@correo.es", rol: "user", estado: "activo", hash });
   const servidor = await new Promise((r) => {
     const s = crearApp({ repositorio, secreto: "secreto-de-prueba" }).listen(0, () => r(s));
@@ -17,7 +17,7 @@ async function arrancar() {
 const entrar = (url) =>
   fetch(`${url}/api/sesion`, {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email: "ana@correo.es", password: "secreta123" }),
+    body: JSON.stringify({ email: "ana@correo.es", password: "Secreta1234" }),
   });
 
 test("ERROR: una ruta protegida sin sesión responde 401 {error, codigo}", async () => {

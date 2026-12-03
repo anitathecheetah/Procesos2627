@@ -8,7 +8,7 @@ import { crearExcel, finalista } from "../helpers/excelSintetico.js";
 
 async function arrancar() {
   const repositorio = crearRepositorioMemoria();
-  const hash = await crearCifradorBcrypt().cifrar("secreta123");
+  const hash = await crearCifradorBcrypt().cifrar("Secreta1234");
   await repositorio.crear({ id: "admin", nombre: "admin", email: "admin@correo.es", rol: "admin", estado: "activo", hash });
   await repositorio.crear({ id: "user", nombre: "user", email: "user@correo.es", rol: "user", estado: "activo", hash });
   const servidor = await new Promise((r) => {
@@ -16,7 +16,7 @@ async function arrancar() {
   });
   const url = `http://127.0.0.1:${servidor.address().port}`;
   const entrar = async (email) => {
-    const r = await fetch(`${url}/api/sesion`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password: "secreta123" }) });
+    const r = await fetch(`${url}/api/sesion`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password: "Secreta1234" }) });
     return r.headers.getSetCookie()[0].split(";")[0];
   };
   return { url, entrar, cerrar: () => { servidor.close(); servidor.closeAllConnections(); } };
