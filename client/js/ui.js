@@ -40,6 +40,7 @@ export function mostrarSesion(usuario) {
   if (usuario) {
     document.getElementById("usuario-sesion").textContent = `${usuario.nombre} (${usuario.email}) · rol: ${usuario.rol}`;
   }
+  // La zona de usuario de la barra lateral la pinta navegacion.js (alCambiarSesionNavegacion).
 }
 
 export function alPulsarSalir(manejador) {

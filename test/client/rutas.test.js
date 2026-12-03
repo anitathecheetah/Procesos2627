@@ -25,7 +25,8 @@ test("Admin solo es accesible para administradores", () => {
 test("seccionesVisibles oculta Admin a quien no es administrador", () => {
   assert.ok(!seccionesVisibles().some((s) => s.id === "admin"));
   assert.ok(seccionesVisibles({ esAdmin: true }).some((s) => s.id === "admin"));
-  assert.equal(seccionesVisibles({ esAdmin: true }).length, SECCIONES.length);
+  // «Mi perfil» (solo con sesión) y «Iniciar sesión» (fuera del menú) no cuentan aquí.
+  assert.equal(seccionesVisibles({ esAdmin: true, sesion: true }).length, SECCIONES.length - 1);
 });
 test("los identificadores son únicos y hay título para cada sección", () => {
   assert.equal(new Set(SECCIONES.map((s) => s.id)).size, SECCIONES.length);

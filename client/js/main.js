@@ -12,7 +12,7 @@ import { cargarPestanaClubes } from "./pestanaClubes.js";
 import { cargarClubesPropuestos } from "./clubesPropuestos.js";
 import { mostrarBotonRecalcular } from "./ranking.js";
 import { alCambiarSesion } from "./convocatorias.js";
-import { iniciarNavegacion, alCambiarSesionNavegacion } from "./navegacion.js";
+import { iniciarNavegacion, alCambiarSesionNavegacion, irAInicio } from "./navegacion.js";
 
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -69,6 +69,7 @@ alPulsarEliminarCuenta(async () => {
   try {
     await eliminarUsuario(usuarioActual.id);
     await mostrarSesionCompleta(null);
+    irAInicio();
     mostrarMensaje("Tu cuenta ha sido eliminada.", true);
   } catch (error) {
     mostrarMensaje(textoDeError(error), false);
@@ -119,6 +120,7 @@ alPulsarSalir(async () => {
   try {
     await cerrarSesion();
     await mostrarSesionCompleta(null);
+    irAInicio();
     mostrarMensaje("Has cerrado la sesión.", true);
   } catch (error) {
     mostrarMensaje(textoDeError(error), false);
