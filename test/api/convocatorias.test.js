@@ -8,12 +8,12 @@ import { crearExcel, finalista } from "../helpers/excelSintetico.js";
 
 async function arrancar() {
   const repositorio = crearRepositorioMemoria();
-  const hash = await crearCifradorBcrypt().cifrar("secreta123");
+  const hash = await crearCifradorBcrypt().cifrar("Secreta1234");
   await repositorio.crear({ id: "admin", nombre: "Admin", email: "admin@correo.es", rol: "admin", estado: "activo", hash });
   await repositorio.crear({ id: "eva", nombre: "Eva Gil Pérez", email: "eva@correo.es", rol: "user", estado: "activo", hash });
   const servidor = await new Promise((r) => { const s = crearApp({ repositorio, secreto: "secreto-de-prueba" }).listen(0, () => r(s)); });
   const url = `http://127.0.0.1:${servidor.address().port}`;
-  const entrar = async (email) => (await fetch(`${url}/api/sesion`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password: "secreta123" }) })).headers.getSetCookie()[0].split(";")[0];
+  const entrar = async (email) => (await fetch(`${url}/api/sesion`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password: "Secreta1234" }) })).headers.getSetCookie()[0].split(";")[0];
   const llamar = (cookie, metodo, ruta, cuerpo) => fetch(`${url}/api${ruta}`, {
     method: metodo, headers: { ...(cookie ? { Cookie: cookie } : {}), ...(cuerpo ? { "Content-Type": "application/json" } : {}) }, body: cuerpo ? JSON.stringify(cuerpo) : undefined,
   });
@@ -122,13 +122,13 @@ test("ERROR: sin sesión 401, usuario normal 403, datos inválidos 400 y carrera
 test("preparación: días restantes en el listado y previsión + material en /preparacion", async () => {
   const { hoyEnEspana } = await import("../../server/logic/preparacion.js");
   const repositorio = crearRepositorioMemoria();
-  const hash = await crearCifradorBcrypt().cifrar("secreta123");
+  const hash = await crearCifradorBcrypt().cifrar("Secreta1234");
   await repositorio.crear({ id: "admin", nombre: "Admin", email: "admin@correo.es", rol: "admin", estado: "activo", hash });
   const meteo = { prevision: async () => ({ lugar: "Águilas", tMin: 4, tMax: 13, probLluvia: 10, vientoKmh: 12, descripcion: "Nublado", fuente: "Open-Meteo" }) };
   const servidor = await new Promise((r) => { const s = crearApp({ repositorio, meteo, secreto: "secreto-de-prueba" }).listen(0, () => r(s)); });
   const url = `http://127.0.0.1:${servidor.address().port}/api`;
   try {
-    const cookie = (await fetch(`${url}/sesion`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: "admin@correo.es", password: "secreta123" }) })).headers.getSetCookie()[0].split(";")[0];
+    const cookie = (await fetch(`${url}/sesion`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: "admin@correo.es", password: "Secreta1234" }) })).headers.getSetCookie()[0].split(";")[0];
     const en3 = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
     const { id } = await (await fetch(`${url}/convocatorias`, { method: "POST", headers: { Cookie: cookie, "Content-Type": "application/json" }, body: JSON.stringify({ ...DATOS, fecha: en3 }) })).json();
     const lista = await (await fetch(`${url}/convocatorias`)).json();

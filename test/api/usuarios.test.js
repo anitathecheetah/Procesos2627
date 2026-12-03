@@ -5,14 +5,14 @@ import { crearApp } from "../../server/app.js";
 import { crearRepositorioMemoria } from "../../server/data/repositorioMemoria.js";
 import { crearCifradorBcrypt } from "../../server/logic/cifrador.js";
 
-// Crea directamente en el repositorio un usuario ya confirmado (contraseña "secreta123").
+// Crea directamente en el repositorio un usuario ya confirmado (contraseña "Secreta1234").
 async function crearActivo(repositorio, { id, email, rol = "user" }) {
-  const hash = await crearCifradorBcrypt().cifrar("secreta123");
+  const hash = await crearCifradorBcrypt().cifrar("Secreta1234");
   await repositorio.crear({ id, nombre: id, email, rol, estado: "activo", hash });
 }
 
 // Inicia sesión y devuelve la cookie para usarla en la cabecera Cookie.
-async function entrar(url, email, password = "secreta123") {
+async function entrar(url, email, password = "Secreta1234") {
   const r = await fetch(`${url}/api/sesion`, {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }),
   });
@@ -34,7 +34,7 @@ const post = (url, cuerpo) =>
 test("POST /api/usuarios responde 201 con el usuario pendiente", async () => {
   const { url, cerrar } = await arrancar();
   try {
-    const r = await post(url, { nombre: "Ana", email: "ana@correo.es", password: "secreta123" });
+    const r = await post(url, { nombre: "Ana", email: "ana@correo.es", password: "Secreta1234" });
     assert.equal(r.status, 201);
     const u = await r.json();
     assert.equal(u.estado, "pendiente");
@@ -44,8 +44,8 @@ test("POST /api/usuarios responde 201 con el usuario pendiente", async () => {
 test("POST /api/usuarios con email repetido responde 409 {error, codigo}", async () => {
   const { url, cerrar } = await arrancar();
   try {
-    await post(url, { nombre: "Ana", email: "ana@correo.es", password: "secreta123" });
-    const r = await post(url, { nombre: "Ana", email: "ana@correo.es", password: "secreta123" });
+    await post(url, { nombre: "Ana", email: "ana@correo.es", password: "Secreta1234" });
+    const r = await post(url, { nombre: "Ana", email: "ana@correo.es", password: "Secreta1234" });
     assert.equal(r.status, 409);
     assert.equal((await r.json()).codigo, "EMAIL_DUPLICADO");
   } finally { cerrar(); }
@@ -54,7 +54,7 @@ test("POST /api/usuarios con email repetido responde 409 {error, codigo}", async
 test("POST /api/usuarios con datos inválidos responde 400", async () => {
   const { url, cerrar } = await arrancar();
   try {
-    const r = await post(url, { nombre: "", email: "x", password: "secreta123" });
+    const r = await post(url, { nombre: "", email: "x", password: "Secreta1234" });
     assert.equal(r.status, 400);
     assert.equal((await r.json()).codigo, "DATOS_INVALIDOS");
   } finally { cerrar(); }
@@ -126,7 +126,7 @@ const login = (url, cuerpo) =>
 test("registro, confirmación por enlace y login (con bcrypt real)", async () => {
   const { url, tokens, cerrar } = await arrancar();
   try {
-    const credenciales = { email: "ana@correo.es", password: "secreta123" };
+    const credenciales = { email: "ana@correo.es", password: "Secreta1234" };
     const u = await (await post(url, { nombre: "Ana", ...credenciales })).json();
 
     // Pendiente: no puede entrar todavía.
@@ -147,7 +147,7 @@ test("registro, confirmación por enlace y login (con bcrypt real)", async () =>
 test("POST /api/sesion con contraseña errónea responde 401 {error, codigo}", async () => {
   const { url, tokens, cerrar } = await arrancar();
   try {
-    await post(url, { nombre: "Ana", email: "ana@correo.es", password: "secreta123" });
+    await post(url, { nombre: "Ana", email: "ana@correo.es", password: "Secreta1234" });
     await fetch(`${url}/api/confirmar?token=${tokens[0]}`, { redirect: "manual" });
     const r = await login(url, { email: "ana@correo.es", password: "mala-mala" });
     assert.equal(r.status, 401);

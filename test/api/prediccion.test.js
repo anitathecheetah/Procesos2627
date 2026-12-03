@@ -8,10 +8,10 @@ import { crearExcel, finalista } from "../helpers/excelSintetico.js";
 
 async function arrancar() {
   const repositorio = crearRepositorioMemoria();
-  await repositorio.crear({ id: "admin", nombre: "admin", email: "admin@correo.es", rol: "admin", estado: "activo", hash: await crearCifradorBcrypt().cifrar("secreta123") });
+  await repositorio.crear({ id: "admin", nombre: "admin", email: "admin@correo.es", rol: "admin", estado: "activo", hash: await crearCifradorBcrypt().cifrar("Secreta1234") });
   const servidor = await new Promise((r) => { const s = crearApp({ repositorio, secreto: "secreto-de-prueba" }).listen(0, () => r(s)); });
   const url = `http://127.0.0.1:${servidor.address().port}`;
-  const login = await fetch(`${url}/api/sesion`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: "admin@correo.es", password: "secreta123" }) });
+  const login = await fetch(`${url}/api/sesion`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: "admin@correo.es", password: "Secreta1234" }) });
   const cookie = login.headers.getSetCookie()[0].split(";")[0];
   const importar = async (id, fecha) => (await (await fetch(`${url}/api/pruebas/importar?idExterno=${id}&nombre=Aguilas${id}&deporte=duatlon&fecha=${fecha}`, {
     method: "POST", headers: { Cookie: cookie, "Content-Type": "application/octet-stream" },

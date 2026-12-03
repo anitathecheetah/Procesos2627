@@ -9,7 +9,7 @@ const cifrador = {
   cifrar: async (t) => `hash(${t})`,
   comparar: async (t, h) => h === `hash(${t})`,
 };
-const datos = (email) => ({ nombre: "Ana", email, password: "secreta123" });
+const datos = (email) => ({ nombre: "Ana", email, password: "Secreta1234" });
 
 function preparar(opciones = {}) {
   const repo = crearRepositorioMemoria();
@@ -58,7 +58,7 @@ test("el log registra altas, logins fallidos y eliminaciones sin contraseñas", 
   assert.match(texto, /INFO Usuario registrado/);
   assert.match(texto, /WARN Inicio de sesión fallido/);
   assert.match(texto, /INFO Usuario eliminado/);
-  assert.ok(!texto.includes("secreta123") && !texto.includes("mala-mala") && !texto.includes("hash("));
+  assert.ok(!texto.includes("Secreta1234") && !texto.includes("mala-mala") && !texto.includes("hash("));
 });
 
 test("el nivel del log filtra los mensajes menos importantes", () => {

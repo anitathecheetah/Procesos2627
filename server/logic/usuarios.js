@@ -12,14 +12,21 @@ function publico({ id, nombre, email, rol, estado }) {
   return { id, nombre, email, rol, estado };
 }
 
-const LONGITUD_MINIMA_PASSWORD = 8;
-
-// Textos de la política (politicaPassword.js) para el cambio de contraseña.
+// Textos de la política (politicaPassword.js), la misma en el alta y en el cambio de contraseña.
 const MENSAJE_POLITICA = {
   LONGITUD: "mínimo 10 caracteres",
   DIGITO: "al menos un número",
   MAYUSCULA: "al menos una mayúscula",
 };
+
+// Lanza DATOS_INVALIDOS si la contraseña no cumple la política; `prefijo` abre el mensaje.
+function exigirPoliticaPassword(password, prefijo) {
+  const { errores } = validarPassword(password);
+  if (errores.length) {
+    const faltas = errores.map((e) => MENSAJE_POLITICA[e]).join(", ");
+    throw new ErrorLogica("DATOS_INVALIDOS", `${prefijo}: ${faltas}`);
+  }
+}
 
 // cifrador: { cifrar(texto) -> hash, comparar(texto, hash) -> boolean } (bcrypt en producción).
 // notificar(usuario, token): avisa al usuario para que confirme su email.
@@ -50,9 +57,10 @@ export function crearServicioUsuarios(repositorio, { cifrador, notificar = () =>
       if (typeof email !== "string" || !EMAIL_VALIDO.test(email.trim())) {
         throw new ErrorLogica("DATOS_INVALIDOS", "El email no es válido");
       }
-      if (typeof password !== "string" || password.length < LONGITUD_MINIMA_PASSWORD) {
-        throw new ErrorLogica("DATOS_INVALIDOS", `La contraseña debe tener al menos ${LONGITUD_MINIMA_PASSWORD} caracteres`);
+      if (typeof password !== "string") {
+        throw new ErrorLogica("DATOS_INVALIDOS", "La contraseña es obligatoria");
       }
+      exigirPoliticaPassword(password, "La contraseña no cumple la política");
       const emailNormalizado = email.trim().toLowerCase();
       if (await repositorio.buscarPorEmail(emailNormalizado)) {
         throw new ErrorLogica("EMAIL_DUPLICADO", "Ya existe un usuario con ese email");
@@ -141,11 +149,7 @@ export function crearServicioUsuarios(repositorio, { cifrador, notificar = () =>
         log.warn("Cambio de contraseña rechazado: la actual no coincide", { id: usuario.id });
         throw new ErrorLogica("DATOS_INVALIDOS", "La contraseña actual no es correcta");
       }
-      const { errores } = validarPassword(nueva);
-      if (errores.length) {
-        const faltas = errores.map((e) => MENSAJE_POLITICA[e]).join(", ");
-        throw new ErrorLogica("DATOS_INVALIDOS", `La contraseña nueva no cumple la política: ${faltas}`);
-      }
+      exigirPoliticaPassword(nueva, "La contraseña nueva no cumple la política");
       if (nueva === actual) {
         throw new ErrorLogica("DATOS_INVALIDOS", "La contraseña nueva debe ser distinta de la actual");
       }

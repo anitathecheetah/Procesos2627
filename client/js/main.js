@@ -78,7 +78,9 @@ alPulsarEliminarCuenta(async () => {
 alEnviar(document.getElementById("form-registro"), async (datos, formulario) => {
   if (!datos.nombre.trim()) return mostrarMensaje("Escribe tu nombre.", false, formulario);
   if (!EMAIL_VALIDO.test(datos.email)) return mostrarMensaje("El email no es válido.", false, formulario);
-  if (datos.password.length < 8) return mostrarMensaje("La contraseña debe tener al menos 8 caracteres.", false, formulario);
+  if ([...datos.password].length < 10 || !/[0-9]/.test(datos.password) || !/\p{Lu}/u.test(datos.password)) {
+    return mostrarMensaje("La contraseña debe tener al menos 10 caracteres, un número y una mayúscula.", false, formulario);
+  }
   try {
     await registrar(datos);
     formulario.reset();
