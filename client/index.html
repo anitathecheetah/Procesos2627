@@ -17,6 +17,21 @@
     <nav aria-label="Secciones">
       <ul id="menu-secciones" class="menu"></ul>
     </nav>
+    <div id="zona-usuario" class="zona-usuario">
+      <p id="usuario-comprobando" class="suave pequeno">Comprobando sesión…</p>
+      <a id="enlace-acceso" class="enlace-acceso" href="#/acceso" hidden>Iniciar sesión / Registrarse</a>
+      <div id="usuario-menu" class="usuario-menu" hidden>
+        <ul id="lista-usuario" class="lista-usuario" hidden>
+          <li><a href="#/cuenta">Mi perfil</a></li>
+          <li><a href="#/cuenta/password">Cambiar contraseña</a></li>
+          <li><button id="boton-salir" type="button">Cerrar sesión</button></li>
+        </ul>
+        <button id="boton-usuario" class="boton-usuario" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lista-usuario">
+          <span id="avatar-usuario" class="avatar" aria-hidden="true"></span>
+          <span id="nombre-usuario" class="nombre-usuario"></span>
+        </button>
+      </div>
+    </div>
     <p id="estado" class="estado">Comprobando el servidor...</p>
   </aside>
   <main>
@@ -205,8 +220,7 @@
       <section class="tarjeta">
         <h3>Mi cuenta</h3>
         <p id="usuario-sesion"></p>
-        <button id="boton-salir" type="button">Salir</button>
-        <button id="boton-eliminar-cuenta" type="button">Eliminar mi cuenta</button>
+        <button id="boton-eliminar-cuenta" class="peligro" type="button">Eliminar mi cuenta</button>
       </section>
       <section class="tarjeta">
         <h3>Mi perfil y mi material</h3>
@@ -273,7 +287,22 @@
       </section>
     </div>
 
-    <div class="formularios" id="zona-formularios">
+    </div>
+
+<div class="panel" data-seccion="acceso" hidden>
+      <h1>Iniciar sesión</h1>
+      <p class="subtitulo">Entra con tu cuenta o crea una nueva.</p>
+      <div class="formularios" id="zona-formularios" hidden>
+      <section class="tarjeta">
+        <h2>Iniciar sesión</h2>
+        <form id="form-login" novalidate>
+          <label>Email <input name="email" type="email" autocomplete="email" required></label>
+          <label>Contraseña <input name="password" type="password" autocomplete="current-password" required></label>
+          <button type="submit">Entrar</button>
+          <p class="mensaje" role="status"></p>
+        </form>
+      </section>
+
       <section class="tarjeta">
         <h2>Registro</h2>
         <form id="form-registro" novalidate>
@@ -284,17 +313,7 @@
           <p class="mensaje" role="status"></p>
         </form>
       </section>
-
-      <section class="tarjeta">
-        <h2>Iniciar sesión</h2>
-        <form id="form-login" novalidate>
-          <label>Email <input name="email" type="email" autocomplete="email" required></label>
-          <label>Contraseña <input name="password" type="password" autocomplete="current-password" required></label>
-          <button type="submit">Entrar</button>
-          <p class="mensaje" role="status"></p>
-        </form>
-      </section>
-    </div>
+      </div>
     </div>
 
   </main>
