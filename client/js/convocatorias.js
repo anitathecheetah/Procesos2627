@@ -56,6 +56,9 @@ const alConfirmarSubida = (c, archivo, sexo) => intentar(async () => {
   await cargar();
 });
 
+// «Mi perfil» también permite apuntarse o desapuntarse: al hacerlo avisa para refrescar esta lista.
+document.addEventListener("inscripciones-cambiadas", cargar);
+
 // main.js avisa cada vez que cambia la sesión (entrar, salir, recargar la página).
 export async function alCambiarSesion(nuevoUsuario) {
   usuario = nuevoUsuario;
