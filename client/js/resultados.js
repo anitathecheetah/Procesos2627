@@ -1,4 +1,5 @@
 // Conecta la vista de resultados (vistaResultados.js) con el cliente de API (api.js).
+import { aniosDisponibles, filtrarCarreras, filtrosDeHash, hashDeCarreras } from "./filtroCarreras.js";
 import { listarPruebas, detallePrueba, buscarAtletas, fichaAtleta, prediccion } from "./api.js";
 import {
   mostrarPruebas, mostrarAtletas, mostrarDetallePrueba, mostrarFichaAtleta, volverALaLista, mostrarAvisoResultados,
@@ -24,11 +25,46 @@ const abrirPrueba = (p) => intentar(async () => {
 const abrirAtleta = (a) => intentar(async () => {
   mostrarFichaAtleta(await fichaAtleta(a.id), { alElegirPrueba: abrirPrueba, alVolver: volverALaLista });
 });
-const cargarPruebas = () => intentar(async () => {
-  mostrarPruebas(await listarPruebas(document.getElementById("filtro-deporte").value), abrirPrueba);
+
+// Todas las carreras se piden una vez; los filtros (deporte y año) se aplican aquí y quedan en la dirección.
+let todas = [];
+const selectorDeporte = document.getElementById("filtro-deporte");
+const selectorAnio = document.getElementById("filtro-anio");
+
+function pintarAnios(elegido) {
+  const anios = aniosDisponibles(todas);
+  if (elegido && !anios.includes(elegido)) anios.push(elegido);
+  selectorAnio.replaceChildren(new Option("Todos", ""), ...anios.map((a) => new Option(a, a)));
+  selectorAnio.value = elegido;
+}
+
+function aplicarFiltros(filtros) {
+  selectorDeporte.value = filtros.deporte;
+  if (selectorAnio.value !== filtros.anio) pintarAnios(filtros.anio);
+  mostrarPruebas(filtrarCarreras(todas, filtros), abrirPrueba, { filtradas: Boolean(filtros.deporte || filtros.anio) });
+}
+
+const filtrosElegidos = () => ({ deporte: selectorDeporte.value, anio: selectorAnio.value });
+
+function alCambiarFiltro() {
+  const filtros = filtrosElegidos();
+  history.replaceState(null, "", hashDeCarreras(filtros)); // sin añadir pasos al historial
+  aplicarFiltros(filtros);
+}
+
+// Solo si se está en Carreras: otras secciones no deben tocar sus filtros.
+window.addEventListener("hashchange", () => {
+  if (/^#\/carreras(?:[?#]|$)/.test(location.hash)) aplicarFiltros(filtrosDeHash(location.hash));
 });
 
-document.getElementById("filtro-deporte").addEventListener("change", cargarPruebas);
+const cargarPruebas = () => intentar(async () => {
+  todas = await listarPruebas();
+  pintarAnios(filtrosDeHash(location.hash).anio);
+  aplicarFiltros(/^#\/carreras/.test(location.hash) ? filtrosDeHash(location.hash) : { deporte: "", anio: "" });
+});
+
+selectorDeporte.addEventListener("change", alCambiarFiltro);
+selectorAnio.addEventListener("change", alCambiarFiltro);
 
 document.getElementById("form-buscar").addEventListener("submit", (evento) => {
   evento.preventDefault();

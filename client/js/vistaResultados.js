@@ -1,6 +1,7 @@
 // Presentación de resultados: solo construye el DOM. No hace peticiones (eso es api.js).
 // Todo el texto entra con textContent, nunca como HTML.
-import { nombreConCategoria } from "./categorias.js";
+import { nombreConCategoria, etiquetaCategoria } from "./categorias.js";
+import { textoParticipantes } from "./filtroCarreras.js";
 import { NOMBRES_PARCIALES } from "./parciales.js";
 import { filtrarClasificacion, esMejorSegmento } from "./filtrosResultados.js";
 import { textoElo, claseCambioElo } from "./elo.js";
@@ -31,19 +32,24 @@ const textoSancion = (s) =>
   s.pares.map((p) => `${SANCIONES[p.accion] ?? p.accion} (${SANCIONES[p.infraccion] ?? p.infraccion})`).join("; ") +
   (s.observaciones ? ` — ${s.observaciones}` : "");
 
-export function mostrarPruebas(pruebas, alElegir) {
+// Tarjetas de las carreras. «filtradas» indica que hay filtros puestos: si no sale ninguna, el motivo es otro.
+export function mostrarPruebas(pruebas, alElegir, { filtradas = false } = {}) {
   const lista = document.getElementById("lista-pruebas");
   if (!pruebas.length) {
-    lista.replaceChildren(estadoVacio(VACIOS.pruebas, "li"));
+    lista.replaceChildren(filtradas
+      ? el("li", "Ninguna carrera coincide con los filtros.", { className: "vacio" })
+      : estadoVacio(VACIOS.pruebas, "li"));
     return;
   }
   lista.replaceChildren(...pruebas.map((p) => {
-    const li = el("li");
+    const li = el("li", undefined, { className: `tarjeta-carrera ${claseDeporte(p.deporte)}`.trim() });
+    const categoria = etiquetaCategoria(p.categoria);
     li.append(
-      enlace(nombreConCategoria(p), () => alElegir(p)),
-      el("span", ` · ${formatearFecha(p.fecha)} · `, { className: "suave" }),
       etiquetaDeporte(p.deporte),
-      el("span", ` · ${p.participantes} participantes`, { className: "suave" }),
+      enlace(p.nombre, () => alElegir(p)),
+      el("span", formatearFecha(p.fecha), { className: "suave" }),
+      ...(categoria ? [el("span", categoria, { className: "suave" })] : []),
+      el("span", textoParticipantes(p.participantes), { className: "suave pequeno" }),
     );
     return li;
   }));

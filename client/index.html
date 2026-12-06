@@ -196,14 +196,19 @@
     <section id="zona-resultados" class="tarjeta">
       <h2>Resultados</h2>
       <div id="vista-pruebas">
-        <label>Deporte
-          <select id="filtro-deporte">
-            <option value="">Todos</option>
-            <option value="duatlon">Duatlón</option>
-            <option value="triatlon">Triatlón</option>
-          </select>
-        </label>
-        <ul id="lista-pruebas" class="lista"></ul>
+        <div class="filtros">
+          <label>Deporte
+            <select id="filtro-deporte">
+              <option value="">Todos</option>
+              <option value="duatlon">Duatlón</option>
+              <option value="triatlon">Triatlón</option>
+            </select>
+          </label>
+          <label>Año
+            <select id="filtro-anio"><option value="">Todos</option></select>
+          </label>
+        </div>
+        <ul id="lista-pruebas" class="tarjetas-carreras"></ul>
         <form id="form-buscar" class="buscador" novalidate>
           <label>Buscar atleta <input name="q" placeholder="Nombre o apellidos" autocomplete="off"></label>
           <button type="submit">Buscar</button>
