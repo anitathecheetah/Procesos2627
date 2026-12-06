@@ -140,7 +140,9 @@ button.peligro { background: transparent; color: var(--error); border: 1px solid
 #detalle-convocatoria h3 { margin: 1rem 0 .5rem; font-size: 1rem; }
 
 .cuenta-atras { font-weight: 600; color: var(--acento); }
-.proxima-carrera { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
+.proxima-carrera h3 { margin: 0 0 .5rem; }
+.inscripcion-mia { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: center; padding: .3rem 0; }
+.convocatoria-mia { border-left: .3rem solid var(--acento); padding-left: .75rem; }
 .proxima-carrera:not(:empty) { padding: .75rem 1rem; margin-bottom: .75rem; border: 1px solid var(--acento); border-radius: .5rem; }
 .prevision { font-size: 1.05rem; }
 .recomendacion { display: flex; flex-direction: column; gap: .1rem; }
