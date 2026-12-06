@@ -1,8 +1,8 @@
 // Presentación de las próximas carreras: solo construye el DOM. No hace peticiones (eso es api.js).
 import { el, tabla, formatearFecha } from "./dom.js";
+import { nombreDeporte, claseDeporte } from "./deportes.js";
 import { textoDias, proximaCarreraApuntada, textoTiempo } from "./cuentaAtras.js";
 
-const DEPORTES = { duatlon: "Duatlón", triatlon: "Triatlón" };
 const ESTADOS = { abierta: "Abierta", cerrada: "Con lista de salida" };
 
 function boton(texto, alPulsar, clase = "secundario") {
@@ -31,7 +31,11 @@ export function mostrarConvocatorias(carreras, usuario, acciones) {
     const datos = el("div", undefined, { className: "convocatoria-datos" });
     datos.append(
       el("strong", c.nombre),
-      el("span", `${formatearFecha(c.fecha)} · ${DEPORTES[c.deporte] ?? c.deporte}${c.lugar ? ` · ${c.lugar}` : ""}`, { className: "suave" }),
+      (() => {
+        const linea = el("span", `${formatearFecha(c.fecha)} · `, { className: "suave" });
+        linea.append(el("span", nombreDeporte(c.deporte), { className: `etiqueta-deporte ${claseDeporte(c.deporte)}`.trim() }), c.lugar ? ` · ${c.lugar}` : "");
+        return linea;
+      })(),
       el("span", textoDias(c.diasRestantes), { className: "cuenta-atras" }),
       el("span", `${c.apuntados} ${c.apuntados === 1 ? "apuntado" : "apuntados"} · ${ESTADOS[c.estado] ?? c.estado}${abierta ? "" : ` (${c.participantes} participantes)`}`, { className: "suave" }),
     );

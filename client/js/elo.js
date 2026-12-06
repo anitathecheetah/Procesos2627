@@ -5,3 +5,9 @@ export function textoElo(elo) {
   const signo = elo.cambio > 0 ? "+" : elo.cambio < 0 ? "−" : "±";
   return `${elo.antes} → ${elo.despues} (${signo}${Math.abs(elo.cambio)})`;
 }
+
+// Clase CSS del cambio de Elo: verde si sube, roja si baja, ninguna si no cambia o no hay dato.
+export function claseCambioElo(cambio) {
+  if (typeof cambio !== "number" || cambio === 0) return "";
+  return cambio > 0 ? "elo-sube" : "elo-baja";
+}
