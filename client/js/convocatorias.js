@@ -5,7 +5,7 @@ import {
 } from "./api.js";
 import {
   mostrarConvocatorias, mostrarFormularioAdmin, limpiarDetalle, mostrarApuntados,
-  mostrarFormularioLista, mostrarLista, mostrarAsistencia, mostrarAvisoConvocatorias, mostrarPreparacion,
+  mostrarFormularioLista, mostrarLista, mostrarAsistencia, mostrarAvisoConvocatorias, mostrarPreparacion, mostrarConvocatoriasAdmin,
 } from "./vistaConvocatorias.js";
 
 let usuario = null;
@@ -20,7 +20,11 @@ async function intentar(accion) {
 }
 
 async function cargar() {
-  await intentar(async () => mostrarConvocatorias(await listarConvocatorias(), usuario, acciones));
+  await intentar(async () => {
+    const carreras = await listarConvocatorias();
+    mostrarConvocatorias(carreras, usuario, acciones);
+    if (usuario?.rol === "admin") mostrarConvocatoriasAdmin(carreras, acciones);
+  });
   document.dispatchEvent(new CustomEvent("convocatorias-cambiadas")); // la tarjeta de predicción actualiza sus listas
 }
 

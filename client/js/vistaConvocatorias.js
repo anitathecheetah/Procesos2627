@@ -19,7 +19,6 @@ export function mostrarConvocatorias(carreras, usuario, acciones) {
     lista.replaceChildren(estadoVacio(VACIOS.convocatorias, "li"));
     return;
   }
-  const esAdmin = usuario?.rol === "admin";
   const proxima = usuario ? proximaCarreraApuntada(carreras) : null;
   document.getElementById("proxima-carrera").replaceChildren(...(proxima ? [
     el("strong", `Tu próxima carrera: ${proxima.nombre}`),
@@ -51,26 +50,52 @@ export function mostrarConvocatorias(carreras, usuario, acciones) {
     if (c.apuntado && abierta) botones.append(el("span", "✓ Vas a ir", { className: "apuntado" }));
     if (c.diasRestantes >= 0) botones.append(boton("Preparar carrera", () => acciones.alPreparar(c)));
     if (!abierta) botones.append(boton("Ver lista de salida", () => acciones.alVerLista(c)));
-    if (esAdmin) {
-      botones.append(boton("Ver apuntados", () => acciones.alVerApuntados(c)));
-      botones.append(boton(abierta ? "Subir lista de salida" : "Cambiar lista de salida", () => acciones.alSubirLista(c)));
-      if (!abierta) botones.append(boton("Ver asistencia", () => acciones.alVerAsistencia(c)));
-      botones.append(boton("Eliminar", () => acciones.alEliminar(c), "peligro"));
-    }
     li.append(datos, botones);
     return li;
   }));
 }
 
+// Las herramientas de administración viven en el panel Admin: su lista, su detalle y su aviso son propios.
 export function mostrarFormularioAdmin(esAdmin) {
-  document.getElementById("form-convocatoria").hidden = !esAdmin;
-  if (!esAdmin) limpiarDetalle();
+  if (!esAdmin) {
+    limpiarDetalle();
+    document.getElementById("admin-lista-convocatorias").replaceChildren();
+  }
 }
 
-export function limpiarDetalle() { document.getElementById("detalle-convocatoria").replaceChildren(); }
+export function limpiarDetalle() {
+  document.getElementById("detalle-convocatoria").replaceChildren();
+  document.getElementById("detalle-admin-convocatoria").replaceChildren();
+}
+
+// acciones: { alVerApuntados, alSubirLista, alVerAsistencia, alEliminar }.
+export function mostrarConvocatoriasAdmin(carreras, acciones) {
+  const lista = document.getElementById("admin-lista-convocatorias");
+  if (!carreras.length) {
+    lista.replaceChildren(el("li", "Todavía no hay carreras. Crea la primera con el formulario de arriba.", { className: "vacio" }));
+    return;
+  }
+  lista.replaceChildren(...carreras.map((c) => {
+    const abierta = c.estado === "abierta";
+    const li = el("li", undefined, { className: "convocatoria" });
+    const datos = el("div", undefined, { className: "convocatoria-datos" });
+    datos.append(
+      el("strong", c.nombre),
+      el("span", `${formatearFecha(c.fecha)} · ${nombreDeporte(c.deporte)}${c.lugar ? ` · ${c.lugar}` : ""}`, { className: "suave" }),
+      el("span", `${c.apuntados} ${c.apuntados === 1 ? "apuntado" : "apuntados"} · ${ESTADOS[c.estado] ?? c.estado}${abierta ? "" : ` (${c.participantes} participantes)`}`, { className: "suave" }),
+    );
+    const botones = el("div", undefined, { className: "convocatoria-botones" });
+    botones.append(boton("Ver apuntados", () => acciones.alVerApuntados(c)));
+    botones.append(boton(abierta ? "Subir lista de salida" : "Cambiar lista de salida", () => acciones.alSubirLista(c)));
+    if (!abierta) botones.append(boton("Ver asistencia", () => acciones.alVerAsistencia(c)));
+    botones.append(boton("Eliminar", () => acciones.alEliminar(c), "peligro"));
+    li.append(datos, botones);
+    return li;
+  }));
+}
 
 export function mostrarApuntados(carrera, apuntados) {
-  document.getElementById("detalle-convocatoria").replaceChildren(
+  document.getElementById("detalle-admin-convocatoria").replaceChildren(
     el("h3", `Apuntados a ${carrera.nombre}`),
     apuntados.length ? tabla(["Nombre"], apuntados.map((a) => [a.nombre])) : el("p", "Todavía no se ha apuntado nadie.", { className: "vacio" }),
   );
@@ -85,7 +110,7 @@ export function mostrarFormularioLista(carrera, alSubir) {
   [["", "Mixta / sin indicar"], ["M", "Masculina"], ["F", "Femenina"]].forEach(([v, t]) => sexo.append(el("option", t, { value: v })));
   const etiquetaSexo = el("label", "Categoría de esta lista");
   etiquetaSexo.append(sexo);
-  document.getElementById("detalle-convocatoria").replaceChildren(
+  document.getElementById("detalle-admin-convocatoria").replaceChildren(
     el("h3", `Lista de salida de ${carrera.nombre}`),
     el("p", "Columnas: NOMBRE y NACIMIENTO obligatorias; CLUB y DORSAL opcionales. Al subirla, la carrera se cierra a nuevas inscripciones y la predicción usará esta lista. Los posibles menores de edad no se guardan. Se puede volver a subir para sustituirla.", { className: "suave" }),
     etiquetaArchivo,
@@ -115,13 +140,15 @@ export function mostrarAsistencia(a, resumenSubida) {
     a.apuntados.length ? tabla(["Apuntado", "En la lista", "Atleta de la lista", "Dorsal"], filas) : el("p", "Nadie se había apuntado.", { className: "vacio" }),
     el("p", "La coincidencia se hace por nombre: las palabras del nombre del usuario deben aparecer en el del atleta. Revisa a mano los «No».", { className: "suave pequeno" }),
   );
-  document.getElementById("detalle-convocatoria").replaceChildren(...nodos);
+  document.getElementById("detalle-admin-convocatoria").replaceChildren(...nodos);
 }
 
 export function mostrarAvisoConvocatorias(texto, correcto = false) {
-  const zona = document.getElementById("aviso-convocatorias");
-  zona.textContent = texto;
-  zona.dataset.correcto = String(correcto);
+  for (const id of ["aviso-convocatorias", "aviso-admin-convocatorias"]) {
+    const zona = document.getElementById(id);
+    zona.textContent = texto;
+    zona.dataset.correcto = String(correcto);
+  }
 }
 
 // «Mi bici»: se elige entre las bicis del perfil. Las que no valen para la carrera salen desactivadas con el motivo.

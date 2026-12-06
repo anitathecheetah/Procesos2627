@@ -67,8 +67,17 @@
     </div>
 
     <div class="panel" data-seccion="admin" hidden>
+    <h2>Administración</h2>
+    <div id="admin-pestanas" class="pestanas-lista" role="tablist" aria-label="Herramientas de administración">
+      <button type="button" class="pestana" role="tab" id="pestana-admin-usuarios" aria-controls="admin-usuarios">Usuarios y clubes</button>
+      <button type="button" class="pestana" role="tab" id="pestana-admin-importar" aria-controls="admin-importar">Importar resultados</button>
+      <button type="button" class="pestana" role="tab" id="pestana-admin-sanciones" aria-controls="admin-sanciones">Sanciones</button>
+      <button type="button" class="pestana" role="tab" id="pestana-admin-convocatorias" aria-controls="admin-convocatorias">Convocatorias y lista de salida</button>
+      <button type="button" class="pestana" role="tab" id="pestana-admin-ranking" aria-controls="admin-ranking">Recalcular rankings</button>
+    </div>
+    <div id="admin-usuarios" class="pestanas-panel" role="tabpanel" aria-labelledby="pestana-admin-usuarios" tabindex="0">
     <section id="zona-admin" class="tarjeta" hidden>
-      <h2>Administración de usuarios</h2>
+      <h3>Administración de usuarios</h3>
       <table id="tabla-usuarios">
         <thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Estado</th><th></th></tr></thead>
         <tbody></tbody>
@@ -76,14 +85,93 @@
       <p id="aviso-admin" class="mensaje" role="status"></p>
     </section>
     <section id="zona-solicitudes-club" class="tarjeta" hidden>
-      <h2>Solicitudes de director de club</h2>
+      <h3>Solicitudes de director de club</h3>
       <div id="solicitudes-club"></div>
     </section>
     <section id="zona-clubes-propuestos" class="tarjeta" hidden>
-      <h2>Clubes propuestos en los perfiles</h2>
+      <h3>Clubes propuestos en los perfiles</h3>
       <p class="suave">Clubes que los usuarios han escrito a mano porque no estaban en la lista. Valídalos, únelos a uno existente o descártalos.</p>
       <div id="clubes-propuestos"></div>
     </section>
+    </div>
+    <div id="admin-importar" class="pestanas-panel" role="tabpanel" aria-labelledby="pestana-admin-importar" tabindex="0" hidden>
+      <section class="tarjeta">
+        <h3>Importar resultados</h3>
+        <p class="suave">Sube la clasificación en Excel de una carrera. Por defecto no se importan los posibles menores de edad. Si la prueba ya estaba importada se rechaza. Después hay que recalcular el ranking del deporte.</p>
+        <form id="form-importar" class="filtros" novalidate>
+          <label>Identificador en la federación <input name="idExterno" required autocomplete="off"></label>
+          <label>Nombre de la prueba <input name="nombre" required placeholder="Duatlón de Águilas 2026"></label>
+          <label>Deporte
+            <select name="deporte"><option value="duatlon">Duatlón</option><option value="triatlon">Triatlón</option></select>
+          </label>
+          <label>Tipo
+            <select name="tipo"><option value="individual">Individual</option><option value="liga">Liga</option></select>
+          </label>
+          <label>Fecha <input name="fecha" type="date" required></label>
+          <label>Categoría (opcional) <input name="categoria" placeholder="Élite"></label>
+          <label>Sexo de la clasificación
+            <select name="sexo"><option value="">Mixta / sin indicar</option><option value="M">Masculina</option><option value="F">Femenina</option></select>
+          </label>
+          <label>Excel (.xlsx) <input name="archivo" type="file" accept=".xlsx" required></label>
+          <label class="casilla"><input name="permitirMenores" type="checkbox"> Importar también a los posibles menores de edad</label>
+          <button type="submit">Importar</button>
+        </form>
+        <p id="aviso-importar" class="mensaje" role="status"></p>
+        <div id="detalle-importar"></div>
+      </section>
+    </div>
+    <div id="admin-sanciones" class="pestanas-panel" role="tabpanel" aria-labelledby="pestana-admin-sanciones" tabindex="0" hidden>
+      <section class="tarjeta">
+        <h3>Sanciones del acta</h3>
+        <p class="suave">Sube el CSV del acta: <code>dorsal;acción1;infracción1;…;observaciones</code> (hasta tres pares; la primera línea puede ser la cabecera). Cargar de nuevo un dorsal sustituye su sanción anterior.</p>
+        <form id="form-sanciones" class="filtros" novalidate>
+          <label>Prueba <select id="sanciones-prueba" name="prueba" required></select></label>
+          <label>CSV de sanciones <input name="archivo" type="file" accept=".csv,.txt,text/csv,text/plain" required></label>
+          <button type="submit">Cargar sanciones</button>
+        </form>
+        <p id="aviso-sanciones" class="mensaje" role="status"></p>
+      </section>
+    </div>
+    <div id="admin-convocatorias" class="pestanas-panel" role="tabpanel" aria-labelledby="pestana-admin-convocatorias" tabindex="0" hidden>
+      <section class="tarjeta">
+        <h3>Crear carrera</h3>
+        <form id="form-convocatoria" class="filtros" novalidate>
+        <label>Nombre <input name="nombre" placeholder="Duatlón de Águilas 2027" required></label>
+        <label>Deporte
+          <select name="deporte"><option value="duatlon">Duatlón</option><option value="triatlon">Triatlón</option></select>
+        </label>
+        <label>Fecha <input name="fecha" type="date" required></label>
+        <label>Lugar <input name="lugar" placeholder="Águilas (Murcia)"></label>
+        <label><input name="cross" type="checkbox"> Cross (con bici de montaña)</label>
+        <label>Drafting (ir a rueda en la bici)
+          <select name="drafting"><option value="por confirmar">Por confirmar</option><option value="permitido">Permitido</option><option value="prohibido">Prohibido</option></select>
+        </label>
+        <label>Neopreno (solo triatlón)
+          <select name="neopreno"><option value="por confirmar">Por confirmar</option><option value="obligatorio">Obligatorio</option><option value="opcional">Opcional</option><option value="prohibido">Prohibido</option></select>
+        </label>
+        <button type="submit">Crear carrera</button>
+      </form>
+      </section>
+      <section class="tarjeta">
+        <h3>Carreras, apuntados y lista de salida</h3>
+        <ul id="admin-lista-convocatorias" class="lista"></ul>
+        <p id="aviso-admin-convocatorias" class="mensaje" role="status"></p>
+        <div id="detalle-admin-convocatoria"></div>
+      </section>
+    </div>
+    <div id="admin-ranking" class="pestanas-panel" role="tabpanel" aria-labelledby="pestana-admin-ranking" tabindex="0" hidden>
+      <section class="tarjeta">
+        <h3>Recalcular rankings</h3>
+        <p class="suave">Recalcula el Elo de todas las pruebas de un deporte. Hazlo después de importar o eliminar pruebas.</p>
+        <form id="form-recalcular" class="filtros" novalidate>
+          <label>Deporte
+            <select name="deporte"><option value="duatlon">Duatlón</option><option value="triatlon">Triatlón</option></select>
+          </label>
+          <button type="submit">Recalcular</button>
+        </form>
+        <p id="aviso-recalcular" class="mensaje" role="status"></p>
+      </section>
+    </div>
     </div>
 
     <div class="panel" data-seccion="clubes" hidden>
@@ -102,22 +190,6 @@
       <p class="suave">Apúntate a las carreras a las que vas a ir. Cuando la federación publique el listado real, el administrador lo compara con los apuntados.</p>
       <div id="proxima-carrera" class="proxima-carrera"></div>
       <ul id="lista-convocatorias" class="lista"></ul>
-      <form id="form-convocatoria" class="filtros" novalidate hidden>
-        <label>Nombre <input name="nombre" placeholder="Duatlón de Águilas 2027" required></label>
-        <label>Deporte
-          <select name="deporte"><option value="duatlon">Duatlón</option><option value="triatlon">Triatlón</option></select>
-        </label>
-        <label>Fecha <input name="fecha" type="date" required></label>
-        <label>Lugar <input name="lugar" placeholder="Águilas (Murcia)"></label>
-        <label><input name="cross" type="checkbox"> Cross (con bici de montaña)</label>
-        <label>Drafting (ir a rueda en la bici)
-          <select name="drafting"><option value="por confirmar">Por confirmar</option><option value="permitido">Permitido</option><option value="prohibido">Prohibido</option></select>
-        </label>
-        <label>Neopreno (solo triatlón)
-          <select name="neopreno"><option value="por confirmar">Por confirmar</option><option value="obligatorio">Obligatorio</option><option value="opcional">Opcional</option><option value="prohibido">Prohibido</option></select>
-        </label>
-        <button type="submit">Crear carrera</button>
-      </form>
       <p id="aviso-convocatorias" class="mensaje" role="status"></p>
       <div id="detalle-convocatoria"></div>
     </section>

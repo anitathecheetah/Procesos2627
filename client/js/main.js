@@ -13,6 +13,7 @@ import { cargarClubesPropuestos } from "./clubesPropuestos.js";
 import { mostrarBotonRecalcular } from "./ranking.js";
 import { alCambiarSesion } from "./convocatorias.js";
 import { alCambiarSesionInicio } from "./inicio.js";
+import { alCambiarSesionAdmin } from "./admin.js";
 import { iniciarTema } from "./aplicarTema.js";
 import { iniciarNavegacion, alCambiarSesionNavegacion, irAInicio } from "./navegacion.js";
 
@@ -40,6 +41,7 @@ async function mostrarSesionCompleta(usuario) {
   alCambiarSesionNavegacion(usuario);
   await alCambiarSesion(usuario);
   await alCambiarSesionInicio(usuario);
+  await alCambiarSesionAdmin(usuario);
   await cargarPerfil(usuario);
   await cargarDirectores(usuario);
   await cargarPestanaClubes(usuario);
