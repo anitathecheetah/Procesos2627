@@ -21,6 +21,14 @@ export function el(etiqueta, texto, atributos = {}) {
   return e;
 }
 
+// Estado vacío con mensaje y, si lo hay, un enlace de acción. vacio: { mensaje, accion?: { texto, seccion } } (ver vacios.js).
+export function estadoVacio(vacio, etiqueta = "div") {
+  const caja = el(etiqueta, undefined, { className: "estado-vacio" });
+  caja.append(el("span", vacio.mensaje, { className: "vacio" }));
+  if (vacio.accion) caja.append(el("a", vacio.accion.texto, { href: `#/${vacio.accion.seccion}`, className: "accion-vacio" }));
+  return caja;
+}
+
 export function enlace(texto, alPulsar) {
   const b = el("button", texto, { type: "button", className: "enlace" });
   b.addEventListener("click", alPulsar);

@@ -1,5 +1,7 @@
 // Presentación del ranking Elo: solo construye el DOM. Todo el texto entra con textContent.
 import { fondoDeColores } from "./coloresClub.js";
+import { VACIOS } from "./vacios.js";
+import { estadoVacio } from "./dom.js";
 
 function celda(texto) {
   const td = document.createElement("td");
@@ -24,10 +26,7 @@ const CABECERAS = {
   atletas: ["#", "Atleta", "Club", "Licencia", "Elo", "Pruebas"],
   clubes: ["#", "Club", "Elo medio", "Atletas", "Mejores"],
 };
-const VACIO = {
-  atletas: "Todavía no hay ranking para este deporte.",
-  clubes: "Todavía no hay clubes con ranking (hacen falta al menos 3 atletas por club).",
-};
+const VACIO = { atletas: VACIOS.rankingAtletas, clubes: VACIOS.rankingClubes };
 
 function filaDeAtleta(f) {
   return [f.posicion, f.atleta.nombre, f.club, f.comunidad, f.rating, f.pruebas];
@@ -47,9 +46,9 @@ export function mostrarRanking({ filas, total, pagina, tamano }, vista = "atleta
   const cuerpo = document.querySelector("#tabla-ranking tbody");
   if (!filas.length) {
     const fila = document.createElement("tr");
-    const td = celda(VACIO[vista]);
+    const td = document.createElement("td");
+    td.append(estadoVacio(VACIO[vista]));
     td.colSpan = CABECERAS[vista].length;
-    td.className = "vacio";
     fila.append(td);
     cuerpo.replaceChildren(fila);
   } else {

@@ -17,7 +17,10 @@ La web se organiza en **secciones**, cada una en su propio panel. Se cambia de s
 - **Enrutado por la dirección.** La sección está en la parte `#` de la URL, así que funcionan el botón atrás, recargar y compartir el enlace. Una dirección desconocida lleva a Inicio.
 - **Admin.** El enlace solo se pinta si la persona es administradora. Si alguien entra en `#/admin` sin serlo, ve Inicio. Es solo presentación: el servidor sigue comprobando el rol en cada petición.
 - **Móvil.** Por debajo de 48 rem la barra se oculta y se abre con el botón ☰. Se cierra al elegir una sección o con Escape.
-- **Accesibilidad.** La barra es un `nav` con etiqueta, la sección activa lleva `aria-current="page"` y el botón de menú indica `aria-expanded`.
+- **Accesibilidad.** La barra es un `nav` con etiqueta, la sección activa lleva `aria-current="page"` y el botón de menú indica `aria-expanded`. Todo lo que se puede pulsar o escribir muestra un contorno al recibir el foco con el teclado (`:focus-visible`).
+- **Tema.** Un botón de la barra lateral cambia entre tema claro y oscuro: ver [Sistema de color y temas](sistema-color.md).
+- **Tablas.** La cabecera se queda fija al desplazarse dentro de la tabla y las filas tienen más separación.
+- **Estados vacíos.** Cuando una lista no tiene datos (pruebas, convocatorias, ranking) se muestra el mensaje y un enlace a otra sección con algo que ver. Los textos y destinos están en `client/js/vacios.js`, con pruebas en `test/client/vacios.test.js`.
 
 ## Código
 
