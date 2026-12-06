@@ -137,6 +137,12 @@
           <li>En <strong>Resultados</strong>, cada prueba muestra el Elo de cada atleta antes → después, y la ficha del atleta su evolución.</li>
         </ul>
       </details>
+      <form id="form-buscar-atleta" class="buscador" novalidate>
+        <label>Buscar atleta <input name="q" maxlength="80" placeholder="Nombre o apellidos" autocomplete="off"></label>
+        <button type="submit">Buscar</button>
+      </form>
+      <p id="aviso-buscar-atleta" class="mensaje" role="status"></p>
+      <ul id="lista-atletas" class="lista"></ul>
       <div class="pestanas-lista" role="tablist" aria-label="Qué ranking ver" id="ranking-pestanas">
         <button type="button" class="pestana" role="tab" id="ranking-pestana-atletas" data-vista="atletas" aria-selected="true" aria-controls="ranking-contenido">Atletas</button>
         <button type="button" class="pestana" role="tab" id="ranking-pestana-clubes" data-vista="clubes" aria-selected="false" tabindex="-1" aria-controls="ranking-contenido">Clubes</button>
@@ -236,13 +242,11 @@
           <label>Año
             <select id="filtro-anio"><option value="">Todos</option></select>
           </label>
+          <label>Buscar carrera
+            <input id="filtro-texto" type="search" maxlength="80" autocomplete="off" placeholder="Nombre de la carrera">
+          </label>
         </div>
         <ul id="lista-pruebas" class="tarjetas-carreras"></ul>
-        <form id="form-buscar" class="buscador" novalidate>
-          <label>Buscar atleta <input name="q" placeholder="Nombre o apellidos" autocomplete="off"></label>
-          <button type="submit">Buscar</button>
-        </form>
-        <ul id="lista-atletas" class="lista"></ul>
       </div>
       <div id="vista-detalle" hidden></div>
       <p id="aviso-resultados" class="mensaje" role="status"></p>

@@ -55,20 +55,6 @@ export function mostrarPruebas(pruebas, alElegir, { filtradas = false } = {}) {
   }));
 }
 
-export function mostrarAtletas(atletas, alElegir) {
-  const lista = document.getElementById("lista-atletas");
-  if (!atletas) return lista.replaceChildren();
-  if (!atletas.length) {
-    lista.replaceChildren(el("li", "No se ha encontrado ningún atleta.", { className: "vacio" }));
-    return;
-  }
-  lista.replaceChildren(...atletas.map((a) => {
-    const li = el("li");
-    li.append(enlace(a.nombre, () => alElegir(a)), el("span", ` · ${a.anioNacimiento}`, { className: "suave" }));
-    return li;
-  }));
-}
-
 // Muestra el detalle (o la lista si es null).
 function alternarVista(detalle) {
   document.getElementById("vista-pruebas").hidden = Boolean(detalle);

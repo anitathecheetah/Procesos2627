@@ -58,8 +58,9 @@ test("ultimasPruebas: las más recientes primero, con fechas iguales conserva el
 test("atletaDeHash y hashDeBusqueda: ida y vuelta, y se ignora lo que no es una búsqueda", () => {
   assert.equal(atletaDeHash(hashDeBusqueda("García Pérez")), "García Pérez");
   assert.equal(atletaDeHash(hashDeBusqueda("  Ana & Co ")), "Ana & Co");
-  assert.equal(atletaDeHash("#/carreras"), "");
-  assert.equal(atletaDeHash("#/carreras?atleta=a"), "");
+  assert.equal(atletaDeHash("#/rankings"), "");
+  assert.equal(atletaDeHash("#/rankings?atleta=a"), "");
+  assert.match(hashDeBusqueda("Ana"), /^#\/rankings\?atleta=/);
   assert.equal(atletaDeHash(undefined), "");
   assert.equal(atletaDeHash(hashDeBusqueda("x".repeat(200))).length, 80);
 });

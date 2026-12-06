@@ -1,10 +1,9 @@
 // Conecta la vista de resultados (vistaResultados.js) con el cliente de API (api.js).
 import { aniosDisponibles, filtrarCarreras, filtrosDeHash, hashDeCarreras } from "./filtroCarreras.js";
-import { atletaDeHash } from "./resumenInicio.js";
 import { fichaDeHash } from "./datosCuenta.js";
-import { listarPruebas, detallePrueba, buscarAtletas, fichaAtleta, prediccion } from "./api.js";
+import { listarPruebas, detallePrueba, fichaAtleta, prediccion } from "./api.js";
 import {
-  mostrarPruebas, mostrarAtletas, mostrarDetallePrueba, mostrarFichaAtleta, volverALaLista, mostrarAvisoResultados,
+  mostrarPruebas, mostrarDetallePrueba, mostrarFichaAtleta, volverALaLista, mostrarAvisoResultados,
 } from "./vistaResultados.js";
 
 // Ejecuta una consulta y, si falla, lo dice en pantalla.
@@ -32,6 +31,7 @@ const abrirAtleta = (a) => intentar(async () => {
 let todas = [];
 const selectorDeporte = document.getElementById("filtro-deporte");
 const selectorAnio = document.getElementById("filtro-anio");
+const selectorTexto = document.getElementById("filtro-texto");
 
 function pintarAnios(elegido) {
   const anios = aniosDisponibles(todas);
@@ -42,11 +42,12 @@ function pintarAnios(elegido) {
 
 function aplicarFiltros(filtros) {
   selectorDeporte.value = filtros.deporte;
+  selectorTexto.value = filtros.texto;
   if (selectorAnio.value !== filtros.anio) pintarAnios(filtros.anio);
-  mostrarPruebas(filtrarCarreras(todas, filtros), abrirPrueba, { filtradas: Boolean(filtros.deporte || filtros.anio) });
+  mostrarPruebas(filtrarCarreras(todas, filtros), abrirPrueba, { filtradas: Boolean(filtros.deporte || filtros.anio || filtros.texto) });
 }
 
-const filtrosElegidos = () => ({ deporte: selectorDeporte.value, anio: selectorAnio.value });
+const filtrosElegidos = () => ({ deporte: selectorDeporte.value, anio: selectorAnio.value, texto: selectorTexto.value });
 
 function alCambiarFiltro() {
   const filtros = filtrosElegidos();
@@ -67,31 +68,14 @@ const cargarPruebas = () => intentar(async () => {
 
 selectorDeporte.addEventListener("change", alCambiarFiltro);
 selectorAnio.addEventListener("change", alCambiarFiltro);
+selectorTexto.addEventListener("input", alCambiarFiltro);
 
-document.getElementById("form-buscar").addEventListener("submit", (evento) => {
-  evento.preventDefault();
-  const q = new FormData(evento.target).get("q").trim();
-  intentar(async () => {
-    if (q.length < 2) {
-      mostrarAtletas(null);
-      return mostrarAvisoResultados("Escribe al menos 2 letras para buscar.");
-    }
-    mostrarAtletas(await buscarAtletas(q), abrirAtleta);
-  });
-});
-
-// «Busca un atleta» de Inicio llega con #/carreras?atleta=...: rellena el buscador y lo lanza.
 // «Mi perfil» enlaza a la ficha propia con #/carreras?ficha=<id>.
-function buscarDesdeLaDireccion() {
+function abrirFichaDesdeLaDireccion() {
   const ficha = fichaDeHash(location.hash);
   if (ficha) return abrirAtleta({ id: ficha });
-  const q = atletaDeHash(location.hash);
-  if (!q) return;
-  const formulario = document.getElementById("form-buscar");
-  formulario.elements.q.value = q;
-  formulario.requestSubmit();
 }
-window.addEventListener("hashchange", buscarDesdeLaDireccion);
+window.addEventListener("hashchange", abrirFichaDesdeLaDireccion);
 
 await cargarPruebas();
-buscarDesdeLaDireccion();
+abrirFichaDesdeLaDireccion();
