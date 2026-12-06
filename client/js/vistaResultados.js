@@ -8,7 +8,8 @@ import { nombreDeporte, claseDeporte } from "./deportes.js";
 import { crearPestanas } from "./pestanas.js";
 import { panelResumen, panelSplits, panelPrediccion, crearAjusteDistancias } from "./vistaCarrera.js";
 import { resumenCarrera } from "./segmentos.js";
-import { el, enlace, tabla, formatearTiempo, formatearFecha } from "./dom.js";
+import { VACIOS } from "./vacios.js";
+import { el, enlace, estadoVacio, tabla, formatearTiempo, formatearFecha } from "./dom.js";
 
 // Texto del cambio de Elo con su color: verde si sube, rojo si baja (el signo también va en el texto).
 function celdaElo(elo) {
@@ -33,7 +34,7 @@ const textoSancion = (s) =>
 export function mostrarPruebas(pruebas, alElegir) {
   const lista = document.getElementById("lista-pruebas");
   if (!pruebas.length) {
-    lista.replaceChildren(el("li", "Todavía no hay pruebas importadas.", { className: "vacio" }));
+    lista.replaceChildren(estadoVacio(VACIOS.pruebas, "li"));
     return;
   }
   lista.replaceChildren(...pruebas.map((p) => {

@@ -1,5 +1,6 @@
 // Presentación de las próximas carreras: solo construye el DOM. No hace peticiones (eso es api.js).
-import { el, tabla, formatearFecha } from "./dom.js";
+import { el, estadoVacio, tabla, formatearFecha } from "./dom.js";
+import { VACIOS } from "./vacios.js";
 import { nombreDeporte, claseDeporte } from "./deportes.js";
 import { textoDias, proximaCarreraApuntada, textoTiempo } from "./cuentaAtras.js";
 
@@ -15,7 +16,7 @@ function boton(texto, alPulsar, clase = "secundario") {
 export function mostrarConvocatorias(carreras, usuario, acciones) {
   const lista = document.getElementById("lista-convocatorias");
   if (!carreras.length) {
-    lista.replaceChildren(el("li", "Todavía no hay carreras convocadas.", { className: "vacio" }));
+    lista.replaceChildren(estadoVacio(VACIOS.convocatorias, "li"));
     return;
   }
   const esAdmin = usuario?.rol === "admin";

@@ -162,7 +162,7 @@ button.peligro { background: transparent; color: var(--error); border: 1px solid
 @media (max-width: 48rem) {
   .app { grid-template-columns: minmax(0, 1fr); }
   .barra-superior { display: flex; align-items: center; gap: .75rem; position: sticky; top: 0; z-index: 20; padding: .6rem .9rem; background: var(--superficie); border-bottom: 1px solid var(--borde); }
-  .boton-menu { padding: .35rem .7rem; font-size: 1.1rem; background: var(--elevada); }
+  .boton-menu { padding: .35rem .7rem; font-size: 1.1rem; background: var(--elevada); color: var(--texto); }
   .marca-superior { font-weight: 700; }
   .barra-lateral { position: fixed; z-index: 30; top: 0; left: 0; bottom: 0; width: 16rem; height: auto; transform: translateX(-100%); visibility: hidden; transition: transform .2s, visibility .2s; }
   .barra-lateral.abierta { transform: none; visibility: visible; box-shadow: 0 0 2rem rgba(0, 0, 0, .6); }
@@ -208,3 +208,25 @@ button.peligro { background: transparent; color: var(--error); border: 1px solid
 /* Elo: verde si sube, rojo si baja (el signo también va en el texto, no solo el color) */
 .elo-sube { color: var(--elo-sube); font-weight: 600; }
 .elo-baja { color: var(--elo-baja); font-weight: 600; }
+
+/* Accesibilidad: foco visible en todo lo que se puede pulsar o escribir */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+
+/* Tablas: cabecera fija al desplazarse y filas más separadas */
+.tabla-desplazable { max-height: 70vh; overflow: auto; }
+th, td { padding: .6rem .5rem; }
+thead th { position: sticky; top: 0; z-index: 1; background: var(--elevada); box-shadow: 0 1px 0 var(--borde); }
+tbody tr:hover { background: color-mix(in srgb, var(--elevada) 55%, transparent); }
+table.splits th { background: var(--elevada); }
+
+/* Estados vacíos: mensaje y acción */
+.estado-vacio { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; padding: .75rem 0; }
+li.estado-vacio { border-bottom: 0; }
+.accion-vacio { color: var(--acento); font-weight: 600; }
+
+/* Pantallas pequeñas: formularios y tablas no desbordan */
+@media (max-width: 30rem) {
+  .formularios { grid-template-columns: minmax(0, 1fr); }
+  .buscador { flex-wrap: wrap; }
+  .convocatoria-botones { width: 100%; }
+}
