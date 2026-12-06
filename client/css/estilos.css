@@ -80,6 +80,16 @@ button.enlace, td button.enlace { padding: 0; background: none; border: 0; color
 .filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.5rem 1rem; margin: 0.5rem 0; }
 .filtros label { margin-bottom: 0; }
 #zona-prediccion { margin-bottom: 1rem; }
+.prediccion-columnas { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+.prediccion-resultado-caja { min-width: 0; overflow-x: auto; }
+@media (min-width: 70rem) {
+  .prediccion-columnas { grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); align-items: start; }
+  .prediccion-ajustes { position: sticky; top: 1rem; }
+}
+.celda-prob { display: grid; gap: .2rem; min-width: 4.5rem; }
+.barra-prob { display: block; height: .4rem; border-radius: .2rem; background: linear-gradient(to right, var(--color-barra) var(--ancho, 0%), var(--borde) var(--ancho, 0%)); }
+.barra-victoria { --color-barra: var(--exito); }
+.barra-podio { --color-barra: var(--acento); }
 .casilla { display: flex; gap: .5rem; align-items: center; }
 .casilla input { display: inline-block; width: auto; margin: 0; }
 
@@ -134,13 +144,17 @@ table.splits th { position: sticky; top: 0; background: var(--superficie); }
 .convocatoria-datos { display: flex; flex-direction: column; gap: .1rem; }
 .convocatoria-botones { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
 .convocatoria-botones button { padding: .35rem .75rem; font-size: .85rem; }
+.inscripcion-cuenta { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: center; justify-content: space-between; }
+.inscripcion-cuenta > strong { flex: 1 1 14rem; }
 button.peligro { background: transparent; color: var(--error); border: 1px solid var(--error); }
 .apuntado { color: var(--exito); font-size: .85rem; font-weight: 600; }
 #form-convocatoria { align-items: end; border-top: 1px solid var(--borde); padding-top: .75rem; }
 #detalle-convocatoria h3 { margin: 1rem 0 .5rem; font-size: 1rem; }
 
 .cuenta-atras { font-weight: 600; color: var(--acento); }
-.proxima-carrera { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
+.proxima-carrera h3 { margin: 0 0 .5rem; }
+.inscripcion-mia { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: center; padding: .3rem 0; }
+.convocatoria-mia { border-left: .3rem solid var(--acento); padding-left: .75rem; }
 .proxima-carrera:not(:empty) { padding: .75rem 1rem; margin-bottom: .75rem; border: 1px solid var(--acento); border-radius: .5rem; }
 .prevision { font-size: 1.05rem; }
 .recomendacion { display: flex; flex-direction: column; gap: .1rem; }
@@ -236,6 +250,7 @@ li.estado-vacio { border-bottom: 0; }
 .tarjeta-carrera { display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; padding: .75rem 1rem; background: var(--superficie); border: 1px solid var(--borde); border-left: .3rem solid var(--deporte, var(--borde)); border-radius: .5rem; }
 .tarjeta-carrera .enlace { padding: 0; font-weight: 600; text-align: left; }
 .tarjetas-carreras > .vacio, .tarjetas-carreras > .estado-vacio { grid-column: 1 / -1; }
+#ranking-podio { margin: .75rem 0; }
 
 /* Inicio */
 .inicio-proxima { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }

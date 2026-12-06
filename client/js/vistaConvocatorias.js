@@ -2,7 +2,7 @@
 import { el, estadoVacio, tabla, formatearFecha } from "./dom.js";
 import { VACIOS } from "./vacios.js";
 import { nombreDeporte, claseDeporte } from "./deportes.js";
-import { textoDias, proximaCarreraApuntada, textoTiempo } from "./cuentaAtras.js";
+import { textoDias, misInscripciones, textoTiempo } from "./cuentaAtras.js";
 
 const ESTADOS = { abierta: "Abierta", cerrada: "Con lista de salida" };
 
@@ -19,15 +19,26 @@ export function mostrarConvocatorias(carreras, usuario, acciones) {
     lista.replaceChildren(estadoVacio(VACIOS.convocatorias, "li"));
     return;
   }
-  const proxima = usuario ? proximaCarreraApuntada(carreras) : null;
-  document.getElementById("proxima-carrera").replaceChildren(...(proxima ? [
-    el("strong", `Tu próxima carrera: ${proxima.nombre}`),
-    el("span", `${textoDias(proxima.diasRestantes)} · ${formatearFecha(proxima.fecha)}`),
-    boton("Preparar carrera", () => acciones.alPreparar(proxima), ""),
+  const mias = usuario ? misInscripciones(carreras) : [];
+  document.getElementById("proxima-carrera").replaceChildren(...(mias.length ? [
+    el("h3", "Mis inscripciones"),
+    (() => {
+      const ul = el("ul", undefined, { className: "lista" });
+      mias.forEach((c, i) => {
+        const li = el("li", undefined, { className: "inscripcion-mia" });
+        li.append(
+          el("strong", i === 0 ? `Próxima: ${c.nombre}` : c.nombre),
+          el("span", `${textoDias(c.diasRestantes)} · ${formatearFecha(c.fecha)}${c.lugar ? ` · ${c.lugar}` : ""}`),
+          boton("Preparar carrera", () => acciones.alPreparar(c), ""),
+        );
+        ul.append(li);
+      });
+      return ul;
+    })(),
   ] : []));
   lista.replaceChildren(...carreras.map((c) => {
     const abierta = c.estado === "abierta";
-    const li = el("li", undefined, { className: "convocatoria" });
+    const li = el("li", undefined, { className: c.apuntado ? "convocatoria convocatoria-mia" : "convocatoria" });
     const datos = el("div", undefined, { className: "convocatoria-datos" });
     datos.append(
       el("strong", c.nombre),

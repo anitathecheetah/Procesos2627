@@ -21,3 +21,10 @@ export function textoTiempo(t) {
   if (t.vientoKmh != null) partes.push(`viento ${t.vientoKmh} km/h`);
   return partes.join(" · ");
 }
+
+// Las carreras en las que está apuntada la persona y que aún no han pasado, de la más cercana a la más lejana.
+export function misInscripciones(carreras) {
+  return carreras
+    .filter((c) => c.apuntado && Number.isInteger(c.diasRestantes) && c.diasRestantes >= 0)
+    .sort((a, b) => a.diasRestantes - b.diasRestantes);
+}

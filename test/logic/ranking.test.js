@@ -46,6 +46,27 @@ test("tras una carrera, el ganador está arriba y los puntos se conservan", asyn
   assert.equal(r.filas[0].pruebas, 1);
 });
 
+test("cada fila trae el cambio de Elo de su última prueba: sube el ganador y baja el último", async () => {
+  const { importar, ranking } = preparar();
+  await importar("1", "2026-02-01", [A(1, 1), B(2, 2), C(3, 3)]);
+  await importar("2", "2026-03-01", [B(1, 1), A(2, 2), C(3, 3)]);
+  await ranking.recalcular("a", "duatlon");
+  const r = await ranking.ranking("duatlon");
+  const cambio = (nombre) => r.filas.find((f) => f.atleta.nombre === nombre).ultimoCambio;
+  assert.ok(cambio("Beto Ruiz") > 0, "Beto ganó la última prueba");
+  assert.ok(cambio("Carla Sanz") < 0, "Carla fue la última en las dos pruebas");
+  assert.ok(Number.isInteger(cambio("Ana López")));
+});
+
+test("sin historial de Elo, ultimoCambio es null", async () => {
+  const { importar, ranking, repos } = preparar();
+  await importar("1", "2026-02-01", [A(1, 1), B(2, 2)]);
+  await ranking.recalcular("a", "duatlon");
+  await repos.historialElo.eliminarPor({ deporte: "duatlon" });
+  const r = await ranking.ranking("duatlon");
+  assert.ok(r.filas.every((f) => f.ultimoCambio === null));
+});
+
 test("el orden cronológico importa: la última prueba corrige el ranking", async () => {
   const { importar, ranking } = preparar();
   await importar("1", "2026-02-01", [A(1, 1), B(2, 2)]);
