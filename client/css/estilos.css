@@ -80,6 +80,16 @@ button.enlace, td button.enlace { padding: 0; background: none; border: 0; color
 .filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.5rem 1rem; margin: 0.5rem 0; }
 .filtros label { margin-bottom: 0; }
 #zona-prediccion { margin-bottom: 1rem; }
+.prediccion-columnas { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+.prediccion-resultado-caja { min-width: 0; overflow-x: auto; }
+@media (min-width: 70rem) {
+  .prediccion-columnas { grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); align-items: start; }
+  .prediccion-ajustes { position: sticky; top: 1rem; }
+}
+.celda-prob { display: grid; gap: .2rem; min-width: 4.5rem; }
+.barra-prob { display: block; height: .4rem; border-radius: .2rem; background: linear-gradient(to right, var(--color-barra) var(--ancho, 0%), var(--borde) var(--ancho, 0%)); }
+.barra-victoria { --color-barra: var(--exito); }
+.barra-podio { --color-barra: var(--acento); }
 .casilla { display: flex; gap: .5rem; align-items: center; }
 .casilla input { display: inline-block; width: auto; margin: 0; }
 

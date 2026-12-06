@@ -18,3 +18,11 @@ export function textoDiferencia(prevista, real) {
   const d = prevista - real;
   return d === 0 ? "=" : d > 0 ? `+${d}` : `−${-d}`;
 }
+
+// Ancho (0–100) de una barra de probabilidad. Lo que sí es posible pero no llega al 2 % se dibuja con un mínimo
+// visible para que no parezca vacío; lo imposible mide 0 y lo seguro 100.
+export function anchoBarra(probabilidad) {
+  if (!(probabilidad > 0)) return 0;
+  if (probabilidad >= 1) return 100;
+  return Math.max(2, Math.round(probabilidad * 100));
+}

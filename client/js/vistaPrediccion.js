@@ -1,6 +1,6 @@
 // Presentación de la predicción: solo construye el DOM. No hace peticiones (eso es api.js).
 import { el, tabla, formatearFecha } from "./dom.js";
-import { porcentaje, textoRango, textoDiferencia } from "./formatoPrediccion.js";
+import { porcentaje, textoRango, textoDiferencia, anchoBarra } from "./formatoPrediccion.js";
 import { pruebaEncajaConSexo } from "./categorias.js";
 
 const normalizar = (t) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -49,6 +49,16 @@ export function actualizarControles() {
   if (casilla.disabled) casilla.checked = false;
 }
 
+// Celda con la probabilidad en texto y una barra proporcional (el texto sigue siendo la información accesible).
+function celdaProbabilidad(probabilidad, clase) {
+  const barra = el("span", undefined, { className: `barra-prob ${clase}` });
+  barra.setAttribute("aria-hidden", "true");
+  barra.style.setProperty("--ancho", `${anchoBarra(probabilidad)}%`);
+  const celda = el("span", undefined, { className: "celda-prob" });
+  celda.append(el("span", porcentaje(probabilidad), { className: "valor-prob" }), barra);
+  return celda;
+}
+
 // Nodos con el resumen y la tabla de una predicción (se usa en la tarjeta de predicción y en la página de cada prueba).
 export function construirPrediccion(datos) {
   const retro = datos.retrospectiva;
@@ -59,8 +69,8 @@ export function construirPrediccion(datos) {
     f.club?.nombre ?? "",
     f.sinHistorial ? `${f.rating} *` : f.rating,
     f.posicionMedia.toFixed(1).replace(".", ","),
-    porcentaje(f.probVictoria),
-    porcentaje(f.probPodio),
+    celdaProbabilidad(f.probVictoria, "barra-victoria"),
+    celdaProbabilidad(f.probPodio, "barra-podio"),
     porcentaje(f.probTop10),
     textoRango(f.rango),
     ...(retro ? [f.posicionReal ?? "—", textoDiferencia(f.posicionPrevista, f.posicionReal)] : []),

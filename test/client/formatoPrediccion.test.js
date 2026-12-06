@@ -24,3 +24,13 @@ test("textoDiferencia: + si llegó mejor de lo previsto, − si peor, = si acert
   assert.equal(textoDiferencia(3, 3), "=");
   assert.equal(textoDiferencia(3, null), "—");
 });
+
+test("anchoBarra: proporcional, con mínimo visible y límites 0 y 100", async () => {
+  const { anchoBarra } = await import("../../client/js/formatoPrediccion.js");
+  assert.equal(anchoBarra(0), 0);
+  assert.equal(anchoBarra(undefined), 0);
+  assert.equal(anchoBarra(0.004), 2);
+  assert.equal(anchoBarra(0.43), 43);
+  assert.equal(anchoBarra(1), 100);
+  assert.equal(anchoBarra(1.2), 100);
+});

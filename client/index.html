@@ -167,6 +167,8 @@
           <li>Marcando «Comparar con el resultado real» se predice una prueba ya disputada con el Elo que tenía cada atleta <strong>antes</strong> de ella, y se ve cuánto acertó la predicción.</li>
         </ul>
       </details>
+      <div class="prediccion-columnas">
+      <div class="prediccion-ajustes">
       <form id="form-prediccion" novalidate>
         <label>Deporte
           <select id="prediccion-deporte">
@@ -188,7 +190,11 @@
         <button type="submit">Predecir</button>
       </form>
       <p id="aviso-prediccion" class="mensaje" role="status"></p>
+      </div>
+      <div class="prediccion-resultado-caja" aria-live="polite">
       <div id="prediccion-resultado"></div>
+      </div>
+      </div>
     </section>
     </div>
 
