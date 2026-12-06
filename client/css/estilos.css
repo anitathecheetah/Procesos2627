@@ -236,3 +236,4 @@ li.estado-vacio { border-bottom: 0; }
 .tarjeta-carrera { display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; padding: .75rem 1rem; background: var(--superficie); border: 1px solid var(--borde); border-left: .3rem solid var(--deporte, var(--borde)); border-radius: .5rem; }
 .tarjeta-carrera .enlace { padding: 0; font-weight: 600; text-align: left; }
 .tarjetas-carreras > .vacio, .tarjetas-carreras > .estado-vacio { grid-column: 1 / -1; }
+#ranking-podio { margin: .75rem 0; }
