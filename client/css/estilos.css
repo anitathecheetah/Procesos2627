@@ -247,6 +247,10 @@ li.estado-vacio { border-bottom: 0; }
 
 /* Carreras en tarjetas */
 .tarjetas-carreras { list-style: none; margin: .75rem 0 1rem; padding: 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+.migas ol { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; margin: 0 0 .75rem; padding: 0; list-style: none; color: var(--suave); font-size: .9rem; }
+.migas li + li::before { content: "›"; margin-right: .25rem; color: var(--suave); }
+.migas li[aria-current="page"] { color: var(--texto); overflow-wrap: anywhere; }
+.migas .enlace { padding: 0; }
 .tarjeta-carrera { display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; padding: .75rem 1rem; background: var(--superficie); border: 1px solid var(--borde); border-left: .3rem solid var(--deporte, var(--borde)); border-radius: .5rem; }
 .tarjeta-carrera .enlace { padding: 0; font-weight: 600; text-align: left; }
 .tarjetas-carreras > .vacio, .tarjetas-carreras > .estado-vacio { grid-column: 1 / -1; }

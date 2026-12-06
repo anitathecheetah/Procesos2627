@@ -7,6 +7,7 @@ import { filtrarClasificacion, esMejorSegmento } from "./filtrosResultados.js";
 import { textoElo, claseCambioElo } from "./elo.js";
 import { nombreDeporte, claseDeporte } from "./deportes.js";
 import { crearPestanas } from "./pestanas.js";
+import { migasDeCarreras } from "./migas.js";
 import { panelResumen, panelSplits, panelPrediccion, crearAjusteDistancias } from "./vistaCarrera.js";
 import { resumenCarrera } from "./segmentos.js";
 import { VACIOS } from "./vacios.js";
@@ -63,6 +64,21 @@ function alternarVista(detalle) {
   zona.replaceChildren(...(detalle ?? []));
 }
 export const volverALaLista = () => alternarVista(null);
+
+// Migas de pan: «Carreras › página actual». Carreras vuelve a la lista; la página actual se marca con aria-current.
+function migas(actual, alVolver) {
+  const nav = el("nav", undefined, { className: "migas" });
+  nav.setAttribute("aria-label", "Migas de pan");
+  const lista = el("ol");
+  lista.append(...migasDeCarreras(actual).map((t) => {
+    const li = el("li");
+    if (t.vuelve) li.append(enlace(t.texto, alVolver));
+    else { li.append(t.texto); li.setAttribute("aria-current", "page"); }
+    return li;
+  }));
+  nav.append(lista);
+  return nav;
+}
 
 const MARCA_MEJOR = "★";
 
@@ -148,7 +164,7 @@ export function mostrarDetallePrueba({ prueba, clasificacion, mejoresSegmentos }
     contenedor,
   ];
   alternarVista([
-    enlace("← Volver", alVolver),
+    migas(prueba.nombre, alVolver),
     el("h3", prueba.nombre),
     (() => {
       const linea = el("p", `${formatearFecha(prueba.fecha)} · `, { className: "suave" });
@@ -170,7 +186,7 @@ export function mostrarDetallePrueba({ prueba, clasificacion, mejoresSegmentos }
 
 export function mostrarFichaAtleta({ atleta, clubes, resultados, elo = [] }, { alElegirPrueba, alVolver }) {
   alternarVista([
-    enlace("← Volver", alVolver),
+    migas(atleta.nombre, alVolver),
     el("h3", atleta.nombre),
     el("p", `Año de nacimiento: ${atleta.anioNacimiento}`, { className: "suave" }),
     el("p", clubes.length ? `Clubes: ${clubes.map((c) => `${c.temporada}: ${c.club?.nombre ?? "—"}`).join(" · ")}` : "Sin club registrado."),

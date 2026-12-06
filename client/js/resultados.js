@@ -1,5 +1,5 @@
 // Conecta la vista de resultados (vistaResultados.js) con el cliente de API (api.js).
-import { aniosDisponibles, filtrarCarreras, filtrosDeHash, hashDeCarreras } from "./filtroCarreras.js";
+import { aniosDisponibles, comunidadesDisponibles, filtrarCarreras, filtrosDeHash, hashDeCarreras } from "./filtroCarreras.js";
 import { fichaDeHash } from "./datosCuenta.js";
 import { listarPruebas, detallePrueba, fichaAtleta, prediccion } from "./api.js";
 import {
@@ -31,6 +31,7 @@ const abrirAtleta = (a) => intentar(async () => {
 let todas = [];
 const selectorDeporte = document.getElementById("filtro-deporte");
 const selectorAnio = document.getElementById("filtro-anio");
+const selectorComunidad = document.getElementById("filtro-comunidad");
 const selectorTexto = document.getElementById("filtro-texto");
 
 function pintarAnios(elegido) {
@@ -40,14 +41,22 @@ function pintarAnios(elegido) {
   selectorAnio.value = elegido;
 }
 
-function aplicarFiltros(filtros) {
-  selectorDeporte.value = filtros.deporte;
-  selectorTexto.value = filtros.texto;
-  if (selectorAnio.value !== filtros.anio) pintarAnios(filtros.anio);
-  mostrarPruebas(filtrarCarreras(todas, filtros), abrirPrueba, { filtradas: Boolean(filtros.deporte || filtros.anio || filtros.texto) });
+function pintarComunidades(elegida) {
+  const comunidades = comunidadesDisponibles(todas);
+  if (elegida && !comunidades.includes(elegida)) comunidades.push(elegida); // la dirección puede traer una que ya no está
+  selectorComunidad.replaceChildren(new Option("Todas", ""), ...comunidades.map((c) => new Option(c, c)));
+  selectorComunidad.value = elegida;
 }
 
-const filtrosElegidos = () => ({ deporte: selectorDeporte.value, anio: selectorAnio.value, texto: selectorTexto.value });
+function aplicarFiltros(filtros) {
+  selectorDeporte.value = filtros.deporte;
+  if (selectorComunidad.value !== filtros.comunidad) pintarComunidades(filtros.comunidad);
+  selectorTexto.value = filtros.texto;
+  if (selectorAnio.value !== filtros.anio) pintarAnios(filtros.anio);
+  mostrarPruebas(filtrarCarreras(todas, filtros), abrirPrueba, { filtradas: Boolean(filtros.deporte || filtros.anio || filtros.comunidad || filtros.texto) });
+}
+
+const filtrosElegidos = () => ({ deporte: selectorDeporte.value, anio: selectorAnio.value, comunidad: selectorComunidad.value, texto: selectorTexto.value });
 
 function alCambiarFiltro() {
   const filtros = filtrosElegidos();
@@ -63,11 +72,13 @@ window.addEventListener("hashchange", () => {
 const cargarPruebas = () => intentar(async () => {
   todas = await listarPruebas();
   pintarAnios(filtrosDeHash(location.hash).anio);
-  aplicarFiltros(/^#\/carreras/.test(location.hash) ? filtrosDeHash(location.hash) : { deporte: "", anio: "" });
+  pintarComunidades(filtrosDeHash(location.hash).comunidad);
+  aplicarFiltros(/^#\/carreras/.test(location.hash) ? filtrosDeHash(location.hash) : { deporte: "", anio: "", comunidad: "", texto: "" });
 });
 
 selectorDeporte.addEventListener("change", alCambiarFiltro);
 selectorAnio.addEventListener("change", alCambiarFiltro);
+selectorComunidad.addEventListener("change", alCambiarFiltro);
 selectorTexto.addEventListener("input", alCambiarFiltro);
 
 // «Mi perfil» enlaza a la ficha propia con #/carreras?ficha=<id>.
