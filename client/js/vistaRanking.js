@@ -1,10 +1,16 @@
 // Presentación del ranking Elo: solo construye el DOM. Todo el texto entra con textContent.
 import { fondoDeColores } from "./coloresClub.js";
 import { VACIOS } from "./vacios.js";
-import { estadoVacio } from "./dom.js";
+import { estadoVacio, el } from "./dom.js";
+import { claseCambioElo, textoVariacion } from "./elo.js";
+import { podioDeFilas, claseMedalla, MEDALLAS } from "./podio.js";
 
 function celda(texto) {
   const td = document.createElement("td");
+  if (texto instanceof Node) {
+    td.append(texto);
+    return td;
+  }
   if (texto && typeof texto === "object") {
     // Club con colores: punto de color + nombre.
     const fondo = fondoDeColores(texto.colores);
@@ -23,13 +29,15 @@ function celda(texto) {
 }
 
 const CABECERAS = {
-  atletas: ["#", "Atleta", "Club", "Licencia", "Elo", "Pruebas"],
+  atletas: ["#", "Atleta", "Club", "Licencia", "Elo", "Variación", "Pruebas"],
   clubes: ["#", "Club", "Elo medio", "Atletas", "Mejores"],
 };
 const VACIO = { atletas: VACIOS.rankingAtletas, clubes: VACIOS.rankingClubes };
 
 function filaDeAtleta(f) {
-  return [f.posicion, f.atleta.nombre, f.club, f.comunidad, f.rating, f.pruebas];
+  const variacion = el("span", textoVariacion(f.ultimoCambio), { className: claseCambioElo(f.ultimoCambio) });
+  variacion.title = typeof f.ultimoCambio === "number" ? "Cambio de Elo en su última prueba" : "";
+  return [f.posicion, f.atleta.nombre, f.club, f.comunidad, f.rating, variacion, f.pruebas];
 }
 function filaDeClub(f) {
   return [f.posicion, f.club, f.rating, f.atletas, f.mejores.map((m) => `${m.nombre} (${m.rating})`).join(", ")];
@@ -58,6 +66,7 @@ export function mostrarRanking({ filas, total, pagina, tamano }, vista = "atleta
       return tr;
     }));
   }
+  mostrarPodio(podioDeFilas(filas, pagina), vista);
   const paginas = Math.max(1, Math.ceil(total / tamano));
   document.getElementById("ranking-pagina").textContent = `Página ${pagina} de ${paginas} · ${total} ${vista === "clubes" ? "clubes" : "atletas"}`;
   document.getElementById("ranking-anterior").disabled = pagina <= 1;
@@ -73,3 +82,18 @@ export function mostrarAvisoRanking(texto, correcto = false) {
 export const mostrarBotonRecalcularEnPantalla = (visible) => {
   document.getElementById("ranking-recalcular").hidden = !visible;
 };
+
+// Los tres primeros destacados con su medalla; sin podio (otra página o sin datos) la zona queda vacía.
+function mostrarPodio(filas, vista) {
+  const zona = document.getElementById("ranking-podio");
+  zona.replaceChildren(...filas.map((f) => {
+    const caja = el("div", undefined, { className: "mini-tarjeta" });
+    const nombre = vista === "clubes" ? f.club.nombre : f.atleta.nombre;
+    caja.append(
+      el("span", `${MEDALLAS[f.posicion]} ${f.posicion}.º`, { className: `medalla ${claseMedalla(f.posicion)}`.trim() }),
+      el("strong", nombre),
+      el("span", `${f.rating} Elo`, { className: "suave" }),
+    );
+    return caja;
+  }));
+}

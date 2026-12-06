@@ -90,7 +90,11 @@ export function crearServicioRanking({ repos, usuarios, log = { info() {} } }) {
         .sort((a, b) => b.rating - a.rating || b.pruebas - a.pruebas || a.atletaId.localeCompare(b.atletaId));
       const desde = (p - 1) * t;
       const filas = await Promise.all(todos.slice(desde, desde + t).map(async (r, i) => {
-        const [atleta, club] = await Promise.all([repos.atletas.buscarPorId(r.atletaId), r.clubId ? repos.clubes.buscarPorId(r.clubId) : null]);
+        const [atleta, club, pasos] = await Promise.all([
+          repos.atletas.buscarPorId(r.atletaId), r.clubId ? repos.clubes.buscarPorId(r.clubId) : null,
+          repos.historialElo.listar({ atletaId: r.atletaId, deporte }),
+        ]);
+        const ultimo = pasos.sort((a, b) => a.fecha.localeCompare(b.fecha)).at(-1);
         return {
           posicion: desde + i + 1,
           atleta: { id: atleta.id, nombre: atleta.nombre },
@@ -98,6 +102,8 @@ export function crearServicioRanking({ repos, usuarios, log = { info() {} } }) {
           comunidad: nombreComunidad(r.federacion),
           rating: Math.round(r.rating),
           pruebas: r.pruebas,
+          // Cambio de Elo en su última prueba (null si no hay historial).
+          ultimoCambio: ultimo ? Math.round(ultimo.ratingDespues) - Math.round(ultimo.ratingAntes) : null,
         };
       }));
       return { deporte, total: todos.length, pagina: p, tamano: t, filas };

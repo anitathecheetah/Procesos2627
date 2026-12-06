@@ -137,16 +137,14 @@
           <li>En <strong>Resultados</strong>, cada prueba muestra el Elo de cada atleta antes → después, y la ficha del atleta su evolución.</li>
         </ul>
       </details>
+      <div class="pestanas-lista" role="tablist" aria-label="Qué ranking ver" id="ranking-pestanas">
+        <button type="button" class="pestana" role="tab" id="ranking-pestana-atletas" data-vista="atletas" aria-selected="true" aria-controls="ranking-contenido">Atletas</button>
+        <button type="button" class="pestana" role="tab" id="ranking-pestana-clubes" data-vista="clubes" aria-selected="false" tabindex="-1" aria-controls="ranking-contenido">Clubes</button>
+      </div>
       <label>Deporte
         <select id="ranking-deporte">
           <option value="duatlon">Duatlón</option>
           <option value="triatlon">Triatlón</option>
-        </select>
-      </label>
-      <label>Ver
-        <select id="ranking-vista">
-          <option value="atletas">Atletas</option>
-          <option value="clubes">Clubes</option>
         </select>
       </label>
       <label>Sexo
@@ -156,13 +154,15 @@
           <option value="">Todos</option>
         </select>
       </label>
-      <label>Comunidad de la licencia
+      <label id="ranking-comunidad-etiqueta">Comunidad de la licencia
         <select id="ranking-comunidad"><option value="">Todas</option></select>
       </label>
-      <p class="suave pequeno">La comunidad es la de la federación autonómica donde el atleta sacó la licencia, no necesariamente de donde es. Solo se filtra el ranking de atletas.</p>
+      <p id="ranking-comunidad-nota" class="suave pequeno">La comunidad es la de la federación autonómica donde el atleta sacó la licencia, no necesariamente de donde es.</p>
+      <div id="ranking-contenido" role="tabpanel" aria-labelledby="ranking-pestana-atletas">
+      <div id="ranking-podio" class="podio"></div>
       <div class="tabla-desplazable">
         <table id="tabla-ranking">
-          <thead><tr><th>#</th><th>Atleta</th><th>Club</th><th>Licencia</th><th>Elo</th><th>Pruebas</th></tr></thead>
+          <thead><tr><th>#</th><th>Atleta</th><th>Club</th><th>Licencia</th><th>Elo</th><th>Variación</th><th>Pruebas</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -170,6 +170,7 @@
         <button id="ranking-anterior" type="button">← Anterior</button>
         <span id="ranking-pagina" class="suave"></span>
         <button id="ranking-siguiente" type="button">Siguiente →</button>
+      </div>
       </div>
       <button id="ranking-recalcular" type="button" hidden>Recalcular el ranking</button>
       <p id="aviso-ranking" class="mensaje" role="status"></p>

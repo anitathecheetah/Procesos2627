@@ -11,3 +11,10 @@ export function claseCambioElo(cambio) {
   if (typeof cambio !== "number" || cambio === 0) return "";
   return cambio > 0 ? "elo-sube" : "elo-baja";
 }
+
+// Variación de Elo con flecha: «▲ +12», «▼ −8», «= 0». Sin dato (null o ausente) no hay texto.
+export function textoVariacion(cambio) {
+  if (typeof cambio !== "number") return "";
+  if (cambio === 0) return "= 0";
+  return cambio > 0 ? `▲ +${cambio}` : `▼ −${Math.abs(cambio)}`;
+}

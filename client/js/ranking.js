@@ -1,10 +1,35 @@
 // Conecta la vista del ranking (vistaRanking.js) con el cliente de API (api.js).
 import { ranking, rankingClubes, recalcularRanking, comunidades } from "./api.js";
+import { indiceTrasTecla } from "./navegacionPestanas.js";
 import { mostrarRanking, mostrarAvisoRanking, mostrarBotonRecalcularEnPantalla } from "./vistaRanking.js";
 
 let pagina = 1;
 const deporte = () => document.getElementById("ranking-deporte").value;
-const vista = () => document.getElementById("ranking-vista").value;
+const pestanas = [...document.querySelectorAll("#ranking-pestanas [role=tab]")];
+const vista = () => pestanas.find((b) => b.getAttribute("aria-selected") === "true").dataset.vista;
+
+function elegirVista(i) {
+  pestanas.forEach((b, k) => {
+    b.setAttribute("aria-selected", String(k === i));
+    b.tabIndex = k === i ? 0 : -1;
+  });
+  document.getElementById("ranking-contenido").setAttribute("aria-labelledby", pestanas[i].id);
+  const soloAtletas = vista() === "atletas";
+  document.getElementById("ranking-comunidad-etiqueta").hidden = !soloAtletas; // la comunidad solo filtra atletas
+  document.getElementById("ranking-comunidad-nota").hidden = !soloAtletas;
+  pagina = 1;
+  cargar();
+}
+pestanas.forEach((b, i) => {
+  b.addEventListener("click", () => elegirVista(i));
+  b.addEventListener("keydown", (e) => {
+    const destino = indiceTrasTecla(i, pestanas.length, e.key);
+    if (destino === null) return;
+    e.preventDefault();
+    elegirVista(destino);
+    pestanas[destino].focus();
+  });
+});
 
 async function cargar() {
   try {
@@ -17,7 +42,7 @@ async function cargar() {
   }
 }
 
-for (const id of ["ranking-deporte", "ranking-vista", "ranking-sexo", "ranking-comunidad"]) document.getElementById(id).addEventListener("change", () => { pagina = 1; cargar(); });
+for (const id of ["ranking-deporte", "ranking-sexo", "ranking-comunidad"]) document.getElementById(id).addEventListener("change", () => { pagina = 1; cargar(); });
 document.getElementById("ranking-anterior").addEventListener("click", () => { pagina--; cargar(); });
 document.getElementById("ranking-siguiente").addEventListener("click", () => { pagina++; cargar(); });
 
