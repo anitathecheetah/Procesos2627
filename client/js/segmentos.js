@@ -70,11 +70,17 @@ const celdaCsv = (v) => {
   const texto = v === null || v === undefined ? "" : String(v);
   return /[;"\n\r]/.test(texto) ? `"${texto.replaceAll('"', '""')}"` : texto;
 };
+// Texto que una hoja de cálculo no debe interpretar como fórmula: si empieza (tras espacios o caracteres de
+// control) por = + - @, o por tabulador o retorno de carro, se antepone una comilla simple. Solo para columnas de texto.
+const textoCsv = (v) => {
+  const texto = v === null || v === undefined ? "" : String(v);
+  return /^[\s\u0000-\u001f]*[=+\-@]|^[\t\r]/.test(texto) ? `'${texto}` : texto;
+};
 // CSV con ; (como lo abre Excel en español). formatear convierte segundos en texto.
 export function csvSplits(nombres, filas, formatear) {
   const cabecera = ["Pos", "Dorsal", "Atleta", "Club", ...nombres.flatMap((n) => [n, `Puesto ${n}`]), "Total"];
   const lineas = filas.map((f) => [
-    f.posicion, f.dorsal, f.nombre, f.club,
+    f.posicion, f.dorsal, textoCsv(f.nombre), textoCsv(f.club),
     ...f.tiempos.flatMap((t, i) => [t === null ? "" : formatear(t), f.puestos[i] ?? ""]),
     formatear(f.total),
   ]);

@@ -73,3 +73,54 @@ test("las flechas, Inicio y Fin navegan entre pestañas", () => {
   assert.equal(indiceTrasTecla(1, 4, "a"), null);
   assert.equal(indiceTrasTecla(0, 0, "ArrowRight"), null);
 });
+
+// Lector mínimo de CSV con ; y comillas dobles (admite saltos de línea dentro de comillas) para comprobar las columnas.
+function leerCsv(texto) {
+  const filas = [[]];
+  let celda = "";
+  let entrecomillada = false;
+  for (let i = 0; i < texto.length; i++) {
+    const c = texto[i];
+    if (entrecomillada) {
+      if (c === '"' && texto[i + 1] === '"') { celda += '"'; i++; } else if (c === '"') entrecomillada = false; else celda += c;
+    } else if (c === '"') entrecomillada = true;
+    else if (c === ";") { filas.at(-1).push(celda); celda = ""; }
+    else if (c === "\r" && texto[i + 1] === "\n") { filas.at(-1).push(celda); celda = ""; filas.push([]); i++; }
+    else celda += c;
+  }
+  filas.at(-1).push(celda);
+  return filas;
+}
+
+const fila = (nombre, club) => ({ posicion: 1, dorsal: 7, nombre, club, tiempos: [60], puestos: [1], total: 60 });
+const csvDe = (nombre, club) => leerCsv(csvSplits(["Carrera"], [fila(nombre, club)], (s) => `${s}s`));
+
+test("csvSplits no deja que atleta o club se interpreten como fórmula", () => {
+  for (const peligroso of ["=1+1", "+34 600", "-2+3", "@SUM(1)", "\t=1", "\r=1", " =1+1", "\u0001@x", "  -1"]) {
+    const [, datos] = csvDe(peligroso, peligroso);
+    assert.equal(datos[2], `'${peligroso}`, `atleta ${JSON.stringify(peligroso)}`);
+    assert.equal(datos[3], `'${peligroso}`, `club ${JSON.stringify(peligroso)}`);
+  }
+});
+
+test("csvSplits no toca nombres normales y conserva columnas y números", () => {
+  const [cabecera, datos] = csvDe("Ana García", "C.D. Águilas");
+  assert.deepEqual(datos, ["1", "7", "Ana García", "C.D. Águilas", "60s", "1", "60s"]);
+  assert.equal(datos.length, cabecera.length);
+  // un signo en mitad del texto no es peligroso
+  assert.equal(csvDe("Ana-María", "Club=Uno")[1][2], "Ana-María");
+  assert.equal(csvDe("Ana-María", "Club=Uno")[1][3], "Club=Uno");
+});
+
+test("csvSplits sigue escapando ;, comillas y saltos de línea tras proteger el texto", () => {
+  const [cabecera, datos] = csvDe('=A;"B"\nC', "Club;2");
+  assert.equal(datos.length, cabecera.length);
+  assert.equal(datos[2], `'=A;"B"\nC`);
+  assert.equal(datos[3], "Club;2");
+  assert.equal(datos[4], "60s");
+});
+
+test("csvSplits admite atleta o club vacíos o nulos", () => {
+  const [, datos] = csvDe(null, undefined);
+  assert.deepEqual(datos.slice(2, 4), ["", ""]);
+});
