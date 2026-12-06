@@ -12,6 +12,7 @@ import { cargarPestanaClubes } from "./pestanaClubes.js";
 import { cargarClubesPropuestos } from "./clubesPropuestos.js";
 import { mostrarBotonRecalcular } from "./ranking.js";
 import { alCambiarSesion } from "./convocatorias.js";
+import { iniciarTema } from "./aplicarTema.js";
 import { iniciarNavegacion, alCambiarSesionNavegacion, irAInicio } from "./navegacion.js";
 
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -27,6 +28,7 @@ function textoDeError(error) {
 let usuarioActual = null;
 
 // La navegación arranca antes de consultar la sesión, para que la página no quede en blanco mientras responde el servidor.
+iniciarTema();
 iniciarNavegacion();
 
 // Muestra la sesión y, si la persona es administradora, el panel de usuarios.

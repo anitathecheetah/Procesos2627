@@ -14,6 +14,29 @@
   /* Podio */
   --oro: #fbbf24; --plata: #cbd5e1; --bronce: #f59e0b;
 }
+/* Tema claro: lo elige el interruptor o, si no se ha elegido, la preferencia del sistema */
+:root[data-tema="claro"] {
+  color-scheme: light;
+  --fondo: #f3f5fa; --superficie: #ffffff; --elevada: #e6eaf4; --borde: #aab5cc;
+  --texto: #121a2c; --suave: #44526d;
+  --acento: #3646c4; --boton: #4f5fe0;
+  --exito: #046c4e; --aviso: #8a4b08; --error: #b01e1e;
+  --deporte-triatlon: #0a6a82; --deporte-duatlon: #b23c08;
+  --oro: #8f5e00; --plata: #4b5565; --bronce: #a14a07;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-tema]) {
+    color-scheme: light;
+    --fondo: #f3f5fa; --superficie: #ffffff; --elevada: #e6eaf4; --borde: #aab5cc;
+    --texto: #121a2c; --suave: #44526d;
+    --acento: #3646c4; --boton: #4f5fe0;
+    --exito: #046c4e; --aviso: #8a4b08; --error: #b01e1e;
+    --deporte-triatlon: #0a6a82; --deporte-duatlon: #b23c08;
+    --oro: #8f5e00; --plata: #4b5565; --bronce: #a14a07;
+  }
+}
+.boton-tema { margin: 0 .75rem; padding: .45rem .75rem; background: var(--elevada); color: var(--texto); border: 1px solid var(--borde); text-align: left; }
+.boton-tema:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; } /* si no, display:grid/flex anula el atributo hidden */
 body { margin: 0; font-family: system-ui, sans-serif; background: var(--fondo); color: var(--texto); }
@@ -21,7 +44,7 @@ main { width: 100%; max-width: 64rem; margin: 0 auto; padding: 1.5rem 1.5rem 3re
 h1 { margin: 0 0 .25rem; font-size: 1.6rem; }
 .subtitulo { color: var(--suave); margin: 0 0 1.5rem; }
 .formularios { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
-.tarjeta { background: var(--superficie); border: 1px solid var(--borde); border-radius: .75rem; padding: 1.1rem; box-shadow: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 .25rem .75rem rgba(0, 0, 0, .25); }
+.tarjeta { background: var(--superficie); border: 1px solid var(--borde); border-radius: .75rem; padding: 1.1rem; box-shadow: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 .25rem .75rem color-mix(in srgb, #000 25%, transparent); }
 .tarjeta h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
 label { display: block; font-size: .85rem; color: var(--suave); margin-bottom: .75rem; }
 input { display: block; width: 100%; margin-top: .25rem; padding: .55rem .6rem; border: 1px solid var(--borde); border-radius: .5rem; background: var(--fondo); color: var(--texto); font: inherit; }
