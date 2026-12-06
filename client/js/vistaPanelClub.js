@@ -1,7 +1,7 @@
 // Panel de un club (atletas, pruebas, Elo medio y top por deporte). Lo usan el director y la pestaña «Clubes» del administrador.
 import { el, tabla } from "./dom.js";
+import { nombreDeporte, claseDeporte } from "./deportes.js";
 
-const DEPORTES = { duatlon: "Duatlón", triatlon: "Triatlón" };
 
 export function pintarPanelClub(zona, p) {
   if (!p) return zona.replaceChildren();
@@ -12,7 +12,7 @@ export function pintarPanelClub(zona, p) {
   if (p.aviso) nodos.push(el("p", p.aviso, { className: "suave" }));
   for (const d of p.deportes) {
     nodos.push(
-      el("h4", `${DEPORTES[d.deporte] ?? d.deporte}: ${d.atletas} atletas con ranking · Elo medio ${d.mediaElo}`),
+      el("h4", `${nombreDeporte(d.deporte)}: ${d.atletas} atletas con ranking · Elo medio ${d.mediaElo}`, { className: `titulo-deporte ${claseDeporte(d.deporte)}`.trim() }),
       tabla(["Atleta", "Elo", "Pruebas"], d.top.map((a) => [a.nombre, String(a.rating), String(a.pruebas)])),
     );
   }

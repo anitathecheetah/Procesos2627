@@ -3,13 +3,23 @@
 import { nombreConCategoria } from "./categorias.js";
 import { NOMBRES_PARCIALES } from "./parciales.js";
 import { filtrarClasificacion, esMejorSegmento } from "./filtrosResultados.js";
-import { textoElo } from "./elo.js";
+import { textoElo, claseCambioElo } from "./elo.js";
+import { nombreDeporte, claseDeporte } from "./deportes.js";
 import { crearPestanas } from "./pestanas.js";
 import { panelResumen, panelSplits, panelPrediccion, crearAjusteDistancias } from "./vistaCarrera.js";
 import { resumenCarrera } from "./segmentos.js";
 import { el, enlace, tabla, formatearTiempo, formatearFecha } from "./dom.js";
 
-const DEPORTES = { duatlon: "Duatlón", triatlon: "Triatlón" };
+// Texto del cambio de Elo con su color: verde si sube, rojo si baja (el signo también va en el texto).
+function celdaElo(elo) {
+  const texto = textoElo(elo);
+  return texto ? el("span", texto, { className: claseCambioElo(elo.cambio) }) : "";
+}
+
+// Etiqueta con el color del deporte.
+function etiquetaDeporte(deporte) {
+  return el("span", nombreDeporte(deporte), { className: `etiqueta-deporte ${claseDeporte(deporte)}`.trim() });
+}
 const ESTADOS = { finalizado: "", dnf: "DNF", dns: "DNS", dq: "Descalificado" };
 const SANCIONES = {
   DSQ: "Descalificación", ST: "Sanción por tiempo",
@@ -30,7 +40,9 @@ export function mostrarPruebas(pruebas, alElegir) {
     const li = el("li");
     li.append(
       enlace(nombreConCategoria(p), () => alElegir(p)),
-      el("span", ` · ${formatearFecha(p.fecha)} · ${DEPORTES[p.deporte] ?? p.deporte} · ${p.participantes} participantes`, { className: "suave" }),
+      el("span", ` · ${formatearFecha(p.fecha)} · `, { className: "suave" }),
+      etiquetaDeporte(p.deporte),
+      el("span", ` · ${p.participantes} participantes`, { className: "suave" }),
     );
     return li;
   }));
@@ -119,7 +131,7 @@ export function mostrarDetallePrueba({ prueba, clasificacion, mejoresSegmentos }
         fila.dorsal,
         fila.estado === "finalizado" ? formatearTiempo(fila.tiempoTotal) : estado,
         ...tiempos,
-        textoElo(fila.elo),
+        celdaElo(fila.elo),
         extras.join(" · "),
       ];
     });
@@ -145,7 +157,11 @@ export function mostrarDetallePrueba({ prueba, clasificacion, mejoresSegmentos }
   alternarVista([
     enlace("← Volver", alVolver),
     el("h3", prueba.nombre),
-    el("p", `${formatearFecha(prueba.fecha)} · ${DEPORTES[prueba.deporte] ?? prueba.deporte}${prueba.categoria ? ` · ${prueba.categoria}` : ""}`, { className: "suave" }),
+    (() => {
+      const linea = el("p", `${formatearFecha(prueba.fecha)} · `, { className: "suave" });
+      linea.append(etiquetaDeporte(prueba.deporte), prueba.categoria ? ` · ${prueba.categoria}` : "");
+      return linea;
+    })(),
     ...(ajuste.nodo ? [ajuste.nodo] : []),
     (pestanas = crearPestanas([
       { id: "resumen", titulo: "Resumen", contenido: () => panelResumen(datos, opciones) },
@@ -154,6 +170,8 @@ export function mostrarDetallePrueba({ prueba, clasificacion, mejoresSegmentos }
       { id: "prediccion", titulo: "Predicción", contenido: () => panelPrediccion(prueba, alPredecir) },
     ])),
   ]);
+  const clase = claseDeporte(prueba.deporte);
+  if (clase) pestanas.classList.add(clase); // las pestañas toman el color del deporte
   pintar();
 }
 
@@ -171,12 +189,12 @@ export function mostrarFichaAtleta({ atleta, clubes, resultados, elo = [] }, { a
       r.sanciones.map(textoSancion).join(" · "),
     ])),
     ...elo.flatMap((e) => [
-      el("h4", `Elo en ${DEPORTES[e.deporte] ?? e.deporte}: ${e.rating} (${e.pruebas} ${e.pruebas === 1 ? "prueba" : "pruebas"})`),
+      el("h4", `Elo en ${nombreDeporte(e.deporte)}: ${e.rating} (${e.pruebas} ${e.pruebas === 1 ? "prueba" : "pruebas"})`),
       tabla(["Fecha", "Prueba", "Puesto", "Elo"], e.historial.map((h) => [
         formatearFecha(h.fecha),
         enlace(h.prueba, () => alElegirPrueba({ id: h.pruebaId })),
         `${h.posicion} de ${h.participantes}`,
-        textoElo({ antes: h.antes, despues: h.despues, cambio: h.despues - h.antes }),
+        celdaElo({ antes: h.antes, despues: h.despues, cambio: h.despues - h.antes }),
       ])),
     ]),
   ]);
