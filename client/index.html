@@ -41,7 +41,29 @@
     <div class="panel" data-seccion="inicio" hidden>
       <h1>Procesos 26-27</h1>
       <p class="subtitulo">Rankings Elo de duatlón y triatlón en España.</p>
-      <p class="suave">Usa el menú de la izquierda para ver las carreras, los rankings, la predicción y las próximas carreras.</p>
+      <section class="tarjeta" aria-labelledby="inicio-titulo-proxima">
+        <h2 id="inicio-titulo-proxima">Próxima carrera</h2>
+        <div id="inicio-proxima" class="inicio-proxima"></div>
+      </section>
+      <section class="tarjeta" aria-labelledby="inicio-titulo-buscar">
+        <h2 id="inicio-titulo-buscar">Busca un atleta</h2>
+        <form id="form-inicio-buscar" class="buscador" novalidate>
+          <label>Nombre o apellidos <input name="q" maxlength="80" autocomplete="off" placeholder="Por ejemplo: García Pérez"></label>
+          <button type="submit">Buscar</button>
+        </form>
+        <p id="inicio-aviso" class="mensaje" role="status"></p>
+      </section>
+      <section class="tarjeta" aria-labelledby="inicio-titulo-rankings">
+        <h2 id="inicio-titulo-rankings">Los 5 primeros de cada ranking</h2>
+        <div class="inicio-rankings">
+          <div id="inicio-top-triatlon"></div>
+          <div id="inicio-top-duatlon"></div>
+        </div>
+      </section>
+      <section class="tarjeta" aria-labelledby="inicio-titulo-ultimas">
+        <h2 id="inicio-titulo-ultimas">Últimas carreras importadas</h2>
+        <div id="inicio-ultimas"></div>
+      </section>
     </div>
 
     <div class="panel" data-seccion="admin" hidden>
