@@ -55,8 +55,9 @@ test("las flechas, Inicio y Fin cambian entre Atletas y Clubes", () => {
   assert.equal(indiceTrasTecla(1, 2, "a"), null);
 });
 
-test("el panel tiene el podio y la columna de variación, y el botón de recalcular empieza oculto", () => {
+test("el panel tiene el podio y la columna de variación, y el recalculado vive solo en Admin", () => {
   assert.match(rankings, /id="ranking-podio"/);
   assert.match(rankings, /<th>Variación<\/th>/);
-  assert.match(rankings, /id="ranking-recalcular" type="button" hidden/);
+  assert.doesNotMatch(rankings, /ranking-recalcular/);
+  assert.match(html, /id="form-recalcular"/);
 });

@@ -101,5 +101,23 @@ export async function subirListaSalida(id, archivo, sexo) {
   if (!respuesta.ok) throw new ErrorApi(respuesta.status, datos?.codigo, datos?.error || `Error inesperado del servidor (${respuesta.status})`);
   return datos;
 }
+// Importa la clasificación de una prueba (Excel como cuerpo; los datos de la prueba, ya como query string).
+export async function importarClasificacion(consulta, archivo) {
+  const respuesta = await fetch(`/api/pruebas/importar?${consulta}`, {
+    method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: archivo,
+  });
+  const datos = await respuesta.json().catch(() => null);
+  if (!respuesta.ok) throw new ErrorApi(respuesta.status, datos?.codigo, datos?.error || `Error inesperado del servidor (${respuesta.status})`);
+  return datos;
+}
+// Carga las sanciones del acta de una prueba (CSV de texto como cuerpo).
+export async function cargarSanciones(pruebaId, csv) {
+  const respuesta = await fetch(`/api/pruebas/${encodeURIComponent(pruebaId)}/sanciones`, {
+    method: "POST", headers: { "Content-Type": "text/csv" }, body: csv,
+  });
+  const datos = await respuesta.json().catch(() => null);
+  if (!respuesta.ok) throw new ErrorApi(respuesta.status, datos?.codigo, datos?.error || `Error inesperado del servidor (${respuesta.status})`);
+  return datos;
+}
 export const preparacionDe = (id) => peticion("GET", `/convocatorias/${encodeURIComponent(id)}/preparacion`);
 export const asistenciaDe = (id) => peticion("GET", `/convocatorias/${encodeURIComponent(id)}/asistencia`);
