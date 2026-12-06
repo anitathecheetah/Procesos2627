@@ -23,11 +23,11 @@ export function ultimasPruebas(pruebas, n = 3) {
     .map(({ p }) => p);
 }
 
-// Texto de búsqueda de atleta que llega por la dirección (#/carreras?atleta=...). Menos de 2 letras no es una búsqueda.
+// Texto de búsqueda de atleta que llega por la dirección (#/rankings?atleta=...). Menos de 2 letras no es una búsqueda.
 export function atletaDeHash(hash) {
   const consulta = String(hash ?? "").split("?")[1] ?? "";
   const q = (new URLSearchParams(consulta.split("#")[0]).get("atleta") ?? "").trim().slice(0, 80);
   return q.length >= 2 ? q : "";
 }
 
-export const hashDeBusqueda = (q) => `#/carreras?atleta=${encodeURIComponent(String(q).trim().slice(0, 80))}`;
+export const hashDeBusqueda = (q) => `#/rankings?atleta=${encodeURIComponent(String(q).trim().slice(0, 80))}`;

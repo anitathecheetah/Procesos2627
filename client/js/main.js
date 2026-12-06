@@ -5,6 +5,7 @@ import {
   alPulsarEliminarCuenta, confirmar, mostrarAdministracion, mostrarAvisoAdmin,
 } from "./ui.js";
 import "./resultados.js";
+import "./buscadorAtletas.js";
 import "./prediccion.js";
 import { cargarPerfil } from "./perfil.js";
 import { cargarDirectores } from "./directores.js";
