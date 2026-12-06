@@ -62,3 +62,18 @@ test("sin elección guardada, el tema claro también sale de la preferencia del 
   const medios = variablesRaiz(css.slice(css.indexOf("@media (prefers-color-scheme: light)")), ":root:not([data-tema])");
   assert.deepEqual(medios, claro);
 });
+
+for (const [nombre, v] of [["claro", claro], ["oscuro", oscuro]]) {
+  test(`tema ${nombre}: las barras de probabilidad y los colores de deporte se distinguen (3:1) del fondo de la barra y de la tarjeta`, () => {
+    for (const relleno of ["exito", "acento"]) {
+      const c = contraste(v[relleno], v.borde);
+      assert.ok(c >= 3, `relleno --${relleno} sobre el fondo de la barra (--borde): ${c.toFixed(2)}`);
+    }
+    for (const color of ["deporte-triatlon", "deporte-duatlon", "oro", "plata", "bronce"]) {
+      for (const fondo of ["superficie", "elevada"]) {
+        const c = contraste(v[color], v[fondo]);
+        assert.ok(c >= 3, `--${color} sobre --${fondo}: ${c.toFixed(2)}`);
+      }
+    }
+  });
+}
