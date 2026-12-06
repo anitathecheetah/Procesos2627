@@ -1,5 +1,6 @@
 // Conecta la vista de resultados (vistaResultados.js) con el cliente de API (api.js).
 import { aniosDisponibles, filtrarCarreras, filtrosDeHash, hashDeCarreras } from "./filtroCarreras.js";
+import { atletaDeHash } from "./resumenInicio.js";
 import { listarPruebas, detallePrueba, buscarAtletas, fichaAtleta, prediccion } from "./api.js";
 import {
   mostrarPruebas, mostrarAtletas, mostrarDetallePrueba, mostrarFichaAtleta, volverALaLista, mostrarAvisoResultados,
@@ -78,4 +79,15 @@ document.getElementById("form-buscar").addEventListener("submit", (evento) => {
   });
 });
 
+// «Busca un atleta» de Inicio llega con #/carreras?atleta=...: rellena el buscador y lo lanza.
+function buscarDesdeLaDireccion() {
+  const q = atletaDeHash(location.hash);
+  if (!q) return;
+  const formulario = document.getElementById("form-buscar");
+  formulario.elements.q.value = q;
+  formulario.requestSubmit();
+}
+window.addEventListener("hashchange", buscarDesdeLaDireccion);
+
 await cargarPruebas();
+buscarDesdeLaDireccion();
