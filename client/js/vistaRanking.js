@@ -79,10 +79,6 @@ export function mostrarAvisoRanking(texto, correcto = false) {
   zona.dataset.correcto = String(correcto);
 }
 
-export const mostrarBotonRecalcularEnPantalla = (visible) => {
-  document.getElementById("ranking-recalcular").hidden = !visible;
-};
-
 // Los tres primeros destacados con su medalla; sin podio (otra página o sin datos) la zona queda vacía.
 function mostrarPodio(filas, vista) {
   const zona = document.getElementById("ranking-podio");

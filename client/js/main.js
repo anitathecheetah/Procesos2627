@@ -10,7 +10,7 @@ import { cargarPerfil } from "./perfil.js";
 import { cargarDirectores } from "./directores.js";
 import { cargarPestanaClubes } from "./pestanaClubes.js";
 import { cargarClubesPropuestos } from "./clubesPropuestos.js";
-import { mostrarBotonRecalcular } from "./ranking.js";
+import "./ranking.js";
 import { alCambiarSesion } from "./convocatorias.js";
 import { alCambiarSesionInicio } from "./inicio.js";
 import { alCambiarSesionAdmin } from "./admin.js";
@@ -37,7 +37,6 @@ iniciarNavegacion();
 // Muestra la sesión y, si la persona es administradora, el panel de usuarios.
 async function mostrarSesionCompleta(usuario) {
   usuarioActual = usuario;
-  mostrarBotonRecalcular(usuario?.rol === "admin");
   mostrarSesion(usuario);
   alCambiarSesionNavegacion(usuario);
   await alCambiarSesion(usuario);
