@@ -55,9 +55,12 @@ export function crearServicioConsulta({ repos }) {
       if (temporada && !/^\d{4}$/.test(temporada)) throw new ErrorLogica("DATOS_INVALIDOS", "La temporada debe ser un año de cuatro cifras");
       const filtro = { ...(deporte ? { deporte } : {}), ...(temporada ? { temporada } : {}) };
       const pruebas = await repos.pruebas.listar(filtro);
-      const conParticipantes = await Promise.all(
-        pruebas.map(async (p) => ({ ...p, participantes: (await repos.resultados.listar({ pruebaId: p.id })).length })),
-      );
+      // «comunidades»: las de la licencia federativa de quienes participaron (sin repetir, por orden alfabético).
+      const conParticipantes = await Promise.all(pruebas.map(async (p) => {
+        const resultados = await repos.resultados.listar({ pruebaId: p.id });
+        const comunidades = [...new Set(resultados.map((r) => nombreComunidad(r.federacion)).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
+        return { ...p, participantes: resultados.length, comunidades };
+      }));
       return conParticipantes.sort((a, b) => b.fecha.localeCompare(a.fecha) || a.nombre.localeCompare(b.nombre));
     },
 

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  anioDe, aniosDisponibles, filtrarCarreras, filtrosDeHash, hashDeCarreras, textoParticipantes,
+  anioDe, aniosDisponibles, comunidadesDisponibles, filtrarCarreras, filtrosDeHash, hashDeCarreras, textoParticipantes,
 } from "../../client/js/filtroCarreras.js";
 
 const html = readFileSync(new URL("../../client/index.html", import.meta.url), "utf8");
@@ -37,19 +37,19 @@ test("filtrarCarreras no modifica la lista original ni su orden", () => {
 });
 
 test("filtrosDeHash lee deporte, año y texto de la dirección", () => {
-  assert.deepEqual(filtrosDeHash("#/carreras?deporte=duatlon&anio=2026"), { deporte: "duatlon", anio: "2026", texto: "" });
-  assert.deepEqual(filtrosDeHash("#/carreras?anio=2025&q=%C3%81guilas"), { deporte: "", anio: "2025", texto: "Águilas" });
-  assert.deepEqual(filtrosDeHash("#/carreras"), { deporte: "", anio: "", texto: "" });
-  assert.deepEqual(filtrosDeHash(undefined), { deporte: "", anio: "", texto: "" });
+  assert.deepEqual(filtrosDeHash("#/carreras?deporte=duatlon&anio=2026"), { deporte: "duatlon", anio: "2026", comunidad: "", texto: "" });
+  assert.deepEqual(filtrosDeHash("#/carreras?anio=2025&q=%C3%81guilas"), { deporte: "", anio: "2025", comunidad: "", texto: "Águilas" });
+  assert.deepEqual(filtrosDeHash("#/carreras"), { deporte: "", anio: "", comunidad: "", texto: "" });
+  assert.deepEqual(filtrosDeHash(undefined), { deporte: "", anio: "", comunidad: "", texto: "" });
 });
 
 test("ERROR: filtrosDeHash ignora un deporte desconocido o un año que no tiene 4 cifras", () => {
-  assert.deepEqual(filtrosDeHash("#/carreras?deporte=natacion&anio=26"), { deporte: "", anio: "", texto: "" });
-  assert.deepEqual(filtrosDeHash("#/carreras?deporte=<script>&anio=2026abc"), { deporte: "", anio: "", texto: "" });
+  assert.deepEqual(filtrosDeHash("#/carreras?deporte=natacion&anio=26"), { deporte: "", anio: "", comunidad: "", texto: "" });
+  assert.deepEqual(filtrosDeHash("#/carreras?deporte=<script>&anio=2026abc"), { deporte: "", anio: "", comunidad: "", texto: "" });
 });
 
 test("hashDeCarreras y filtrosDeHash son inversas; sin filtros la dirección queda limpia", () => {
-  for (const f of [{ deporte: "triatlon", anio: "2026", texto: "" }, { deporte: "duatlon", anio: "", texto: "águilas 2" }, { deporte: "", anio: "2025", texto: "" }, { deporte: "", anio: "", texto: "" }]) {
+  for (const f of [{ deporte: "triatlon", anio: "2026", comunidad: "", texto: "" }, { deporte: "duatlon", anio: "", comunidad: "Castilla-La Mancha", texto: "águilas 2" }, { deporte: "", anio: "2025", comunidad: "", texto: "" }, { deporte: "", anio: "", comunidad: "Illes Balears", texto: "" }, { deporte: "", anio: "", comunidad: "", texto: "" }]) {
     assert.deepEqual(filtrosDeHash(hashDeCarreras(f)), f);
   }
   assert.equal(hashDeCarreras({}), "#/carreras");
@@ -89,4 +89,33 @@ test("el panel Carreras busca carreras y no atletas; el de Rankings busca atleta
   assert.doesNotMatch(carreras, /form-buscar|lista-atletas/);
   assert.match(rankings, /id="form-buscar-atleta"/);
   assert.match(rankings, /id="lista-atletas"/);
+});
+
+const conComunidades = [
+  { id: "a", nombre: "Cáceres", deporte: "duatlon", fecha: "2026-03-14", comunidades: ["Comunidad de Madrid", "Extremadura"] },
+  { id: "b", nombre: "Banyoles", deporte: "triatlon", fecha: "2026-06-20", comunidades: ["Cataluña"] },
+  { id: "c", nombre: "Soria", deporte: "duatlon", fecha: "2025-11-02", comunidades: [] },
+  { id: "d", nombre: "Sin dato", deporte: "triatlon", fecha: "2025-01-02" },
+];
+
+test("comunidadesDisponibles: las de todas las carreras, sin repetir y por orden alfabético", () => {
+  assert.deepEqual(comunidadesDisponibles(conComunidades), ["Cataluña", "Comunidad de Madrid", "Extremadura"]);
+  assert.deepEqual(comunidadesDisponibles([]), []);
+});
+
+test("filtrarCarreras por comunidad: las carreras donde participó alguien con licencia de esa comunidad, combinable con el resto", () => {
+  assert.deepEqual(filtrarCarreras(conComunidades, { comunidad: "Extremadura" }).map((p) => p.id), ["a"]);
+  assert.deepEqual(filtrarCarreras(conComunidades, { comunidad: "Cataluña", deporte: "duatlon" }), []);
+  assert.deepEqual(filtrarCarreras(conComunidades, { comunidad: "Comunidad de Madrid", anio: "2026", texto: "cáceres" }).map((p) => p.id), ["a"]);
+  assert.equal(filtrarCarreras(conComunidades, { comunidad: "" }).length, 4);
+  assert.deepEqual(filtrarCarreras(conComunidades, { comunidad: "Galicia" }), []);
+});
+
+test("filtrosDeHash lee la comunidad y recorta lo que sea demasiado largo", () => {
+  assert.equal(filtrosDeHash("#/carreras?comunidad=Arag%C3%B3n").comunidad, "Aragón");
+  assert.equal(filtrosDeHash(`#/carreras?comunidad=${"x".repeat(200)}`).comunidad.length, 60);
+});
+
+test("la página tiene el filtro de comunidad de la licencia", () => {
+  assert.match(html, /id="filtro-comunidad"/);
 });

@@ -37,6 +37,18 @@ test("listarPruebas: más recientes primero, con participantes y filtros", async
   assert.equal((await consulta.listarPruebas({ temporada: "2025" })).length, 0);
 });
 
+test("listarPruebas: cada prueba lleva las comunidades de licencia de sus participantes, sin repetir y ordenadas", async () => {
+  const { repos, p1, consulta } = await preparar();
+  const resultados = await repos.resultados.listar({ pruebaId: p1.id });
+  const federaciones = ["MAD", "madrid", "CLM", undefined];
+  for (const [i, r] of resultados.entries()) await repos.resultados.actualizar({ ...r, federacion: federaciones[i] });
+  const todas = await consulta.listarPruebas();
+  assert.deepEqual(todas.find((p) => p.id === p1.id).comunidades, ["Castilla-La Mancha", "Comunidad de Madrid"]);
+  const sinFederacion = (await repos.resultados.listar({ pruebaId: p1.id })).map((r) => ({ ...r, federacion: undefined }));
+  for (const r of sinFederacion) await repos.resultados.actualizar(r);
+  assert.deepEqual((await consulta.listarPruebas()).find((p) => p.id === p1.id).comunidades, []);
+});
+
 test("ERROR: deporte o temporada inválidos en el listado", async () => {
   const { consulta } = await preparar();
   await assert.rejects(consulta.listarPruebas({ deporte: "natacion" }), codigo("DATOS_INVALIDOS"));
