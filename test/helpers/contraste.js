@@ -10,9 +10,10 @@ export function contraste(a, b) {
   return (clara + 0.05) / (oscura + 0.05);
 }
 
-// Variables de un bloque :root { ... }; resuelve var(--otra) a su valor.
-export function variablesRaiz(css) {
-  const bloque = css.match(/:root\s*\{([^}]*)\}/)?.[1] ?? "";
+// Variables de un bloque `selector { ... }` (por defecto :root); resuelve var(--otra) a su valor.
+export function variablesRaiz(css, selector = ":root") {
+  const escapado = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const bloque = css.match(new RegExp(`${escapado}\\s*\\{([^}]*)\\}`))?.[1] ?? "";
   const vars = {};
   for (const [, nombre, valor] of bloque.matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)) vars[nombre] = valor.trim();
   for (const k of Object.keys(vars)) {
