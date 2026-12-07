@@ -1,5 +1,5 @@
 // Punto de entrada del frontend: conecta la interfaz (ui.js) con el cliente de API (api.js).
-import { salud, registrar, iniciarSesion, sesionActual, cerrarSesion, listarUsuarios, eliminarUsuario, cambiarPassword } from "./api.js";
+import { salud, registrar, iniciarSesion, pedirRecuperacion, restablecerPassword, sesionActual, cerrarSesion, listarUsuarios, eliminarUsuario, cambiarPassword } from "./api.js";
 import {
   mostrarEstado, mostrarMensaje, alEnviar, mostrarSesion, alPulsarSalir,
   alPulsarEliminarCuenta, confirmar, mostrarAdministracion, mostrarAvisoAdmin,
@@ -16,6 +16,7 @@ import { alCambiarSesion } from "./convocatorias.js";
 import { alCambiarSesionInicio } from "./inicio.js";
 import { alCambiarSesionAdmin } from "./admin.js";
 import { cargarPanelCuenta } from "./panelCuenta.js";
+import { hashDeSeccion, tokenDeRecuperacion } from "./rutas.js";
 import { iniciarTema } from "./aplicarTema.js";
 import { iniciarNavegacion, alCambiarSesionNavegacion, irAInicio } from "./navegacion.js";
 
@@ -107,6 +108,32 @@ alEnviar(document.getElementById("form-login"), async (datos, formulario) => {
     mostrarMensaje("", true, formulario);
     mostrarMensaje("", true); // limpia avisos antiguos (p. ej. "Email confirmado")
     await mostrarSesionCompleta(usuario);
+  } catch (error) {
+    mostrarMensaje(textoDeError(error), false, formulario);
+  }
+});
+
+alEnviar(document.getElementById("form-recuperar"), async (datos, formulario) => {
+  if (!EMAIL_VALIDO.test(datos.email)) return mostrarMensaje("El email no es válido.", false, formulario);
+  try {
+    await pedirRecuperacion(datos);
+    formulario.reset();
+    mostrarMensaje("Si hay una cuenta activa con ese email, te hemos enviado un enlace.", true, formulario);
+  } catch (error) {
+    mostrarMensaje(textoDeError(error), false, formulario);
+  }
+});
+
+alEnviar(document.getElementById("form-restablecer"), async (datos, formulario) => {
+  const token = tokenDeRecuperacion(location.hash);
+  if (!token) return mostrarMensaje("El enlace no es válido. Pide otro.", false, formulario);
+  if (!datos.nueva) return mostrarMensaje("Escribe la contraseña nueva.", false, formulario);
+  if (datos.nueva !== datos.repetida) return mostrarMensaje("Las contraseñas nuevas no coinciden.", false, formulario);
+  try {
+    await restablecerPassword({ token, nueva: datos.nueva });
+    formulario.reset();
+    location.hash = hashDeSeccion("acceso");
+    mostrarMensaje("Contraseña cambiada. Ya puedes iniciar sesión.", true);
   } catch (error) {
     mostrarMensaje(textoDeError(error), false, formulario);
   }

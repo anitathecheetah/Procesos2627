@@ -1,9 +1,12 @@
 // Capa lógica: reglas de gestión de usuarios. No conoce Express ni la base de datos.
-import { randomUUID } from "node:crypto";
+import { randomUUID, randomBytes } from "node:crypto";
 import { ErrorLogica } from "./errores.js";
 import { ROL_ADMIN, ROL_USUARIO } from "./roles.js";
 import { loggerSilencioso } from "../logger.js";
 import { validarPassword } from "./politicaPassword.js";
+
+// El enlace de recuperación caduca a la hora: un correo antiguo no debe servir para entrar.
+export const VIGENCIA_RECUPERACION_MS = 60 * 60 * 1000;
 
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -31,7 +34,7 @@ function exigirPoliticaPassword(password, prefijo) {
 // cifrador: { cifrar(texto) -> hash, comparar(texto, hash) -> boolean } (bcrypt en producción).
 // notificar(usuario, token): avisa al usuario para que confirme su email.
 // emailAdmin: el email que debe tener rol de administrador (variable ADMIN_EMAIL).
-export function crearServicioUsuarios(repositorio, { cifrador, notificar = () => {}, emailAdmin, log = loggerSilencioso } = {}) {
+export function crearServicioUsuarios(repositorio, { cifrador, notificar = () => {}, notificarRecuperacion = () => {}, emailAdmin, ahora = Date.now, log = loggerSilencioso } = {}) {
   const emailAdminNormalizado = emailAdmin?.trim().toLowerCase() || null;
 
   return {
@@ -107,6 +110,39 @@ export function crearServicioUsuarios(repositorio, { cifrador, notificar = () =>
       }
       log.info("Inicio de sesión", { id: usuario.id });
       return publico(usuario);
+    },
+
+    // Recuperación de contraseña, paso 1: si el email es de una cuenta activa se guarda un token con
+    // caducidad y se avisa al usuario. Nunca revela si el email existe (siempre termina igual).
+    async solicitarRecuperacion({ email } = {}) {
+      if (typeof email !== "string" || !EMAIL_VALIDO.test(email.trim())) {
+        throw new ErrorLogica("DATOS_INVALIDOS", "El email no es válido");
+      }
+      const usuario = await repositorio.buscarPorEmail(email.trim().toLowerCase());
+      if (!usuario || usuario.estado !== "activo") {
+        log.info("Recuperación de contraseña pedida para un email sin cuenta activa");
+        return;
+      }
+      const tokenRecuperacion = randomBytes(32).toString("hex");
+      await repositorio.actualizar({ ...usuario, tokenRecuperacion, caducaRecuperacion: ahora() + VIGENCIA_RECUPERACION_MS });
+      await notificarRecuperacion(publico(usuario), tokenRecuperacion);
+      log.info("Recuperación de contraseña solicitada", { id: usuario.id });
+    },
+
+    // Recuperación de contraseña, paso 2: con el token vigente se fija la contraseña nueva.
+    // El token se gasta (no sirve dos veces).
+    async restablecerPassword({ token, nueva } = {}) {
+      const usuario = typeof token === "string" && token ? await repositorio.buscarPorTokenRecuperacion(token) : null;
+      if (!usuario || usuario.estado !== "activo" || !(usuario.caducaRecuperacion > ahora())) {
+        throw new ErrorLogica("DATOS_INVALIDOS", "El enlace de recuperación no es válido o ha caducado");
+      }
+      if (typeof nueva !== "string" || nueva === "") {
+        throw new ErrorLogica("DATOS_INVALIDOS", "Escribe la contraseña nueva");
+      }
+      exigirPoliticaPassword(nueva, "La contraseña nueva no cumple la política");
+      const { tokenRecuperacion: _usado, caducaRecuperacion: _caduca, ...resto } = usuario;
+      await repositorio.actualizar({ ...resto, hash: await cifrador.cifrar(nueva) });
+      log.info("Contraseña restablecida", { id: usuario.id });
     },
 
     // Datos del usuario identificado (para "quién soy" en la sesión).

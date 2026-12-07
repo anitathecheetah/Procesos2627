@@ -32,6 +32,9 @@ const logPorDefecto = crearLogger();
 const avisarPorLog = (usuario, token) =>
   logPorDefecto.info(`Confirmación de ${usuario.email}: /api/confirmar?token=${token}`);
 
+const avisarRecuperacionPorLog = (usuario) =>
+  logPorDefecto.info(`Recuperación de contraseña pedida por ${usuario.email}: sin correo configurado no se envía el enlace`);
+
 // El secreto de las cookies sale de SECRETO_SESION. En producción es obligatorio.
 function obtenerSecreto() {
   if (process.env.SECRETO_SESION) return process.env.SECRETO_SESION;
@@ -46,6 +49,7 @@ export function crearApp({
   repositorio = crearRepositorioMemoria(),
   cifrador = crearCifradorBcrypt(),
   notificar = avisarPorLog,
+  notificarRecuperacion = avisarRecuperacionPorLog,
   repositorioSesiones = crearRepositorioSesionesMemoria(),
   dominioRepos = Object.fromEntries(Object.entries(UNICOS_DOMINIO).map(([n, unicos]) => [n, crearColeccionMemoria({ unicos })])),
   secreto = obtenerSecreto(),
@@ -58,7 +62,7 @@ export function crearApp({
   app.use(express.json());
 
   // API
-  const usuarios = crearServicioUsuarios(repositorio, { cifrador, notificar, emailAdmin, log });
+  const usuarios = crearServicioUsuarios(repositorio, { cifrador, notificar, notificarRecuperacion, emailAdmin, log });
   app.locals.usuarios = usuarios; // para tareas de arranque (index.js)
   const dominio = crearServicioDominio(dominioRepos);
   const importacion = crearServicioImportacion({ repos: dominioRepos, dominio, usuarios, log });

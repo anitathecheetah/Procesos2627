@@ -63,6 +63,16 @@ export function crearRutasApi({ usuarios, importacion, sanciones, consulta, rank
     res.redirect("/?confirmado=1");
   }));
 
+  // Recuperación de contraseña: pide el enlace (204 exista o no la cuenta) y fija la contraseña nueva.
+  router.post("/usuarios/recuperar", manejar(async (req, res) => {
+    await usuarios.solicitarRecuperacion(req.body ?? {});
+    res.status(204).end();
+  }));
+  router.post("/usuarios/restablecer", manejar(async (req, res) => {
+    await usuarios.restablecerPassword(req.body ?? {});
+    res.status(204).end();
+  }));
+
   // Inicio de sesión local: valida credenciales y abre una sesión con cookie firmada.
   router.post("/sesion", manejar(async (req, res) => {
     const usuario = await usuarios.iniciarSesion(req.body ?? {});

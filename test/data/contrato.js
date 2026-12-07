@@ -35,6 +35,13 @@ export function pruebasDeContrato(nombre, preparar, opciones = {}) {
     assert.equal(await repo.buscarPorToken(undefined), null);
   });
 
+  prueba("buscar por token de recuperación", async (repo) => {
+    await repo.crear(usuario("u1", "ana@correo.es", { tokenRecuperacion: "rec-1", tokenConfirmacion: "tok-1" }));
+    assert.equal((await repo.buscarPorTokenRecuperacion("rec-1")).id, "u1");
+    assert.equal(await repo.buscarPorTokenRecuperacion("tok-1"), null);
+    assert.equal(await repo.buscarPorTokenRecuperacion(undefined), null);
+  });
+
   prueba("listar devuelve todos los usuarios", async (repo) => {
     await repo.crear(usuario("u1", "ana@correo.es"));
     await repo.crear(usuario("u2", "beto@correo.es"));
