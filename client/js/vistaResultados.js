@@ -8,6 +8,7 @@ import { textoElo, claseCambioElo } from "./elo.js";
 import { nombreDeporte, claseDeporte } from "./deportes.js";
 import { crearPestanas } from "./pestanas.js";
 import { migasDeCarreras } from "./migas.js";
+import { panelGraficoCarrera } from "./vistaGraficoCarrera.js";
 import { panelResumen, panelSplits, panelPrediccion, crearAjusteDistancias } from "./vistaCarrera.js";
 import { resumenCarrera } from "./segmentos.js";
 import { VACIOS } from "./vacios.js";
@@ -175,6 +176,7 @@ export function mostrarDetallePrueba({ prueba, clasificacion, mejoresSegmentos }
     (pestanas = crearPestanas([
       { id: "resumen", titulo: "Resumen", contenido: () => panelResumen(datos, opciones) },
       { id: "splits", titulo: "Splits", contenido: () => panelSplits(datos, opciones) },
+      { id: "carrera", titulo: "Carrera", contenido: () => panelGraficoCarrera(datos) },
       { id: "clasificacion", titulo: "Clasificación", contenido: clasificacionNodos },
       { id: "prediccion", titulo: "Predicción", contenido: () => panelPrediccion(prueba, alPredecir) },
     ])),

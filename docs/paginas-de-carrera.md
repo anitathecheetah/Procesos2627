@@ -6,6 +6,7 @@ Al abrir una prueba en **Resultados** se muestra con pestañas (se navega con el
 |---|---|
 | **Resumen** | Finalizados sobre salidos, tiempo medio de cada segmento, podio con sus parciales y los 3 mejores de cada segmento. |
 | **Splits** | Tiempo de cada finalista en cada segmento y su puesto en él (número pequeño); el mejor tiempo de cada segmento en verde. Alterna «Tiempo» / «Puestos», se ordena pulsando una cabecera y se descarga en CSV (separado por `;`, para Excel). |
+| **Carrera** | Gráfico de líneas con el retraso de cada atleta respecto al líder al terminar cada segmento (PBI-30). Se resalta un atleta o un club pulsando su línea o con los selectores. |
 | **Clasificación** | Mejor tiempo de cada segmento, y la clasificación con filtros por atleta y club y orden por segmento (PBI-25). |
 | **Predicción** | La predicción hecha con el Elo de antes de la prueba comparada con el resultado real (PBI-26, ver [prediccion.md](prediccion.md)). |
 
@@ -26,6 +27,13 @@ Sobre las pestañas hay un selector de **distancias de la prueba**, y de ellas s
 - Los abandonos y los finalistas con parciales incompletos no entran en puestos, medias ni mejores de segmento, pero siguen en la Clasificación.
 - Los cálculos están en `client/js/segmentos.js` (sin DOM, con pruebas) y las pestañas en `client/js/pestanas.js`.
 
+## Gráfico «Carrera»
+
+- El retraso de cada atleta en un segmento es su tiempo acumulado menos el menor tiempo acumulado de ese segmento. El líder cambia de un segmento a otro, así que quien iba primero tiene 0 en ese punto.
+- Solo salen los finalistas con los cinco parciales válidos; hacen falta al menos dos para dibujarlo.
+- Los colores salen de las variables del tema (`--suave`, `--acento`, `--borde`), así que se ve igual de bien en claro y en oscuro.
+- Los cálculos están en `client/js/graficoCarrera.js` (sin DOM, con pruebas) y el SVG en `client/js/vistaGraficoCarrera.js`.
+
 ## Pendiente (hito S2 Hito 4)
 
-Gráficos «Carrera» y «Posiciones», comparar atletas, análisis por clubes, predicción visual con rangos, configuración de distancias y ritmos, y la repetición animada.
+Gráfico «Posiciones», comparar atletas, análisis por clubes, predicción visual con rangos, configuración de distancias y ritmos, y la repetición animada.
