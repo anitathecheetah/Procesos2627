@@ -139,6 +139,7 @@ export function crearServicioConsulta({ repos }) {
           dorsal: r.dorsal,
           tiempoTotal: r.tiempoTotal,
           club: resumenClub(await club(r.clubId)),
+          comunidad: nombreComunidad(r.federacion),
           sanciones: resumenSanciones(sanciones.filter((s) => s.resultadoId === r.id)),
         };
       }));
@@ -160,8 +161,10 @@ export function crearServicioConsulta({ repos }) {
           }))),
         });
       }
+      // Comunidad de la licencia: la de su resultado más reciente que la indique.
+      const comunidad = historial.find((h) => h.comunidad)?.comunidad;
       return {
-        atleta: { id: atleta.id, nombre: atleta.nombre, anioNacimiento: atleta.anioNacimiento, ...(atleta.sexo ? { sexo: atleta.sexo } : {}) },
+        atleta: { id: atleta.id, nombre: atleta.nombre, anioNacimiento: atleta.anioNacimiento, ...(atleta.sexo ? { sexo: atleta.sexo } : {}), ...(comunidad ? { comunidad } : {}) },
         clubes: clubes.sort((a, b) => b.temporada.localeCompare(a.temporada)),
         resultados: historial,
         elo,

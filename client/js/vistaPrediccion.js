@@ -1,5 +1,5 @@
 // Presentación de la predicción: solo construye el DOM. No hace peticiones (eso es api.js).
-import { el, tabla, formatearFecha } from "./dom.js";
+import { el, tabla, formatearFecha, enlaceAtleta } from "./dom.js";
 import { porcentaje, textoRango, textoDiferencia, anchoBarra } from "./formatoPrediccion.js";
 import { pruebaEncajaConSexo } from "./categorias.js";
 
@@ -65,7 +65,7 @@ export function construirPrediccion(datos) {
   const cabeceras = ["#", "Atleta", "Club", "Elo", "Posición media", "Victoria", "Podio", "Top 10", "Rango (80 %)", ...(retro ? ["Real", "Dif."] : [])];
   const filas = datos.filas.map((f) => [
     f.posicionPrevista,
-    f.atleta.nombre,
+    enlaceAtleta(f.atleta.nombre, f.atleta.id),
     f.club?.nombre ?? "",
     f.sinHistorial ? `${f.rating} *` : f.rating,
     f.posicionMedia.toFixed(1).replace(".", ","),

@@ -300,3 +300,10 @@ li.estado-vacio { border-bottom: 0; }
 .grafico-bandera:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 .bandera { width: 1.5rem; height: 1rem; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); }
 .barra-herramientas button[aria-pressed="true"] { background: var(--boton); border-color: var(--boton); color: #fff; }
+
+/* Nombres de atleta que llevan a su perfil, y bandera junto a la comunidad */
+a.enlace-atleta { color: var(--acento); text-decoration: underline; }
+a.enlace-atleta:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.grafico-nombre-enlace { cursor: pointer; }
+.grafico-nombre-enlace:hover .grafico-nombre { text-decoration: underline; }
+.comunidad-bandera { display: inline-flex; align-items: center; gap: .4rem; }
