@@ -18,7 +18,7 @@ export function construirSplits(clasificacion) {
   const finalistas = clasificacion.filter((f) => f.estado === "finalizado");
   const porSegmento = Array.from({ length: SEGMENTOS }, (_, i) => puestosDe(finalistas.map((f) => tiempoDeSegmento(f, i))));
   return finalistas.map((f, k) => ({
-    id: f.atleta.id, nombre: f.atleta.nombre, club: f.club?.nombre ?? "", dorsal: f.dorsal, posicion: f.posicion,
+    id: f.atleta.id, nombre: f.atleta.nombre, club: f.club?.nombre ?? "", comunidad: f.comunidad ?? "", dorsal: f.dorsal, posicion: f.posicion,
     total: f.tiempoTotal, tiempos: Array.from({ length: SEGMENTOS }, (_, i) => tiempoDeSegmento(f, i)),
     puestos: porSegmento.map((p) => p[k]),
   }));
