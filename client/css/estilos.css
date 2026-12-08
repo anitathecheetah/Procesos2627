@@ -13,6 +13,8 @@
   --elo-sube: var(--exito); --elo-baja: var(--error);
   /* Podio */
   --oro: #fbbf24; --plata: #cbd5e1; --bronce: #f59e0b;
+  /* Luminosidad de las líneas de los gráficos: clara sobre fondo oscuro, oscura sobre fondo claro */
+  --luz-serie: 64%;
 }
 /* Tema claro: lo elige el interruptor o, si no se ha elegido, la preferencia del sistema */
 :root[data-tema="claro"] {
@@ -23,6 +25,7 @@
   --exito: #046c4e; --aviso: #8a4b08; --error: #b01e1e;
   --deporte-triatlon: #0a6a82; --deporte-duatlon: #b23c08;
   --oro: #8f5e00; --plata: #4b5565; --bronce: #a14a07;
+  --luz-serie: 38%;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-tema]) {
@@ -33,6 +36,7 @@
     --exito: #046c4e; --aviso: #8a4b08; --error: #b01e1e;
     --deporte-triatlon: #0a6a82; --deporte-duatlon: #b23c08;
     --oro: #8f5e00; --plata: #4b5565; --bronce: #a14a07;
+    --luz-serie: 38%;
   }
 }
 .boton-tema { margin: 0 .75rem; padding: .45rem .75rem; background: var(--elevada); color: var(--texto); border: 1px solid var(--borde); text-align: left; }
@@ -268,7 +272,31 @@ li.estado-vacio { border-bottom: 0; }
 .grafico-carrera { display: block; width: 100%; height: auto; max-height: 26rem; background: var(--superficie); border: 1px solid var(--borde); border-radius: .5rem; }
 .grafico-rejilla { stroke: var(--borde); stroke-width: 1; }
 .grafico-texto { fill: var(--suave); font-size: 11px; }
-.grafico-linea { fill: none; stroke: var(--suave); stroke-width: 1.5; opacity: .6; stroke-linejoin: round; }
+.grafico-serie { --color: hsl(var(--tono) 85% var(--luz-serie)); }
+.grafico-linea { fill: none; stroke: var(--color); stroke-width: 1.5; opacity: .55; stroke-linejoin: round; }
 .grafico-zona { fill: none; stroke: transparent; stroke-width: 12; cursor: pointer; }
-.con-resaltado .grafico-linea { opacity: .2; }
-.grafico-serie.resaltada .grafico-linea { stroke: var(--acento); stroke-width: 3.5; opacity: 1; }
+.con-resaltado .grafico-linea { opacity: .12; }
+.grafico-serie.resaltada .grafico-linea { stroke-width: 3; opacity: 1; }
+.grafico-punto { fill: var(--color); stroke: var(--superficie); stroke-width: 1.5; }
+.grafico-nombre { fill: var(--color); font-size: 12px; font-weight: 700; }
+/* Franjas y líneas discontinuas de cada segmento */
+.grafico-franja { fill-opacity: .3; }
+.grafico-franja.nado { fill: #3b82f6; } .grafico-franja.bici { fill: #22c55e; } .grafico-franja.carrera { fill: #ef4444; } .grafico-franja.transicion { fill: #94a3b8; }
+.grafico-franja-texto { fill: var(--texto); font-size: 11px; font-weight: 600; }
+.grafico-franja.pulsable { cursor: pointer; }
+.grafico-franja.pulsable:hover, .grafico-franja.pulsable:focus-visible { fill-opacity: .55; outline: none; }
+.grafico-vertical { stroke-width: 1; stroke-dasharray: 4 4; opacity: .7; }
+.grafico-vertical.nado { stroke: #3b82f6; } .grafico-vertical.bici { stroke: #22c55e; } .grafico-vertical.carrera { stroke: #ef4444; } .grafico-vertical.transicion { stroke: #94a3b8; }
+.grafico-elegidos { display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0; padding: 0; list-style: none; }
+.grafico-chip { display: inline-flex; align-items: center; gap: .25rem; padding: .1rem .2rem .1rem .6rem; border: 1px solid hsl(var(--tono) 85% var(--luz-serie)); border-radius: 1rem; color: hsl(var(--tono) 85% var(--luz-serie)); font-weight: 600; font-size: .9rem; }
+.grafico-chip button { padding: 0 .4rem; background: none; border: 0; color: inherit; font-size: 1.1rem; line-height: 1; cursor: pointer; }
+
+/* Banderas de comunidad para resaltar atletas en los gráficos */
+.grafico-banderas { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .5rem 0; }
+.grafico-etiqueta { color: var(--suave); font-size: .85rem; font-weight: 600; margin-right: .25rem; }
+.grafico-bandera { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .5rem; background: var(--superficie); border: 1px solid var(--borde); border-radius: .4rem; color: var(--texto); font-size: .85rem; cursor: pointer; }
+.grafico-bandera[aria-pressed="true"] { border-color: var(--acento); background: var(--elevada); font-weight: 700; }
+.grafico-bandera[aria-pressed="true"]::before { content: "✓"; color: var(--acento); }
+.grafico-bandera:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.bandera { width: 1.5rem; height: 1rem; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); }
+.barra-herramientas button[aria-pressed="true"] { background: var(--boton); border-color: var(--boton); color: #fff; }
