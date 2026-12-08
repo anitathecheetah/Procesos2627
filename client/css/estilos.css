@@ -263,3 +263,12 @@ li.estado-vacio { border-bottom: 0; }
 .top-ranking li { padding: .15rem 0; }
 .top-ranking li span:last-child { margin-left: .5rem; }
 .inicio-ultima { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; }
+
+/* Gráfico «Carrera»: retraso respecto al líder. Los colores salen de las variables de tema. */
+.grafico-carrera { display: block; width: 100%; height: auto; max-height: 26rem; background: var(--superficie); border: 1px solid var(--borde); border-radius: .5rem; }
+.grafico-rejilla { stroke: var(--borde); stroke-width: 1; }
+.grafico-texto { fill: var(--suave); font-size: 11px; }
+.grafico-linea { fill: none; stroke: var(--suave); stroke-width: 1.5; opacity: .6; stroke-linejoin: round; }
+.grafico-zona { fill: none; stroke: transparent; stroke-width: 12; cursor: pointer; }
+.con-resaltado .grafico-linea { opacity: .2; }
+.grafico-serie.resaltada .grafico-linea { stroke: var(--acento); stroke-width: 3.5; opacity: 1; }
