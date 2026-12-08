@@ -1,5 +1,5 @@
 // Repositorio de usuarios sobre MongoDB. Mismo contrato que repositorioMemoria.js:
-//   crear, actualizar, buscarPorId, buscarPorEmail, buscarPorToken, listar.
+//   crear, actualizar, buscarPorId, buscarPorEmail, buscarPorToken, buscarPorTokenRecuperacion, listar.
 // Recibe la colección ya conectada (no conoce la cadena de conexión).
 // El id de la aplicación se guarda como _id del documento.
 const aUsuario = (doc) => {
@@ -27,6 +27,9 @@ export function crearRepositorioMongo(coleccion) {
     },
     async buscarPorToken(token) {
       return token ? aUsuario(await coleccion.findOne({ tokenConfirmacion: token })) : null;
+    },
+    async buscarPorTokenRecuperacion(token) {
+      return token ? aUsuario(await coleccion.findOne({ tokenRecuperacion: token })) : null;
     },
     async listar() {
       return (await coleccion.find({}).toArray()).map(aUsuario);

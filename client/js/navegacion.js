@@ -1,6 +1,6 @@
 // Barra lateral y paneles: muestra solo el panel de la sección elegida (DOM).
 // La lógica de qué sección toca vive en rutas.js.
-import { seccionDeHash, seccionesVisibles, hashDeSeccion, tituloDeSeccion } from "./rutas.js";
+import { seccionDeHash, seccionesVisibles, hashDeSeccion, tituloDeSeccion, tokenDeRecuperacion } from "./rutas.js";
 import { zonaUsuario } from "./zonaUsuario.js";
 
 let esAdmin = false;
@@ -41,6 +41,7 @@ function mostrarSeccion() {
     formulario.scrollIntoView({ block: "start" });
     formulario.querySelector("input")?.focus({ preventScroll: true });
   }
+  document.getElementById("tarjeta-restablecer").hidden = !tokenDeRecuperacion(location.hash);
   document.title = activa === "inicio" ? "Procesos 26-27" : `${tituloDeSeccion(activa)} · Procesos 26-27`;
   cerrarMenu();
   cerrarMenuUsuario();

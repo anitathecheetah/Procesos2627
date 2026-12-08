@@ -12,6 +12,7 @@ export async function conectarBaseDatos(uri, nombreBd = "procesos") {
   const usuarios = bd.collection("usuarios");
   await usuarios.createIndex({ email: 1 }, { unique: true });
   await usuarios.createIndex({ tokenConfirmacion: 1 }, { sparse: true });
+  await usuarios.createIndex({ tokenRecuperacion: 1 }, { sparse: true });
 
   const sesiones = bd.collection("sesiones");
   await sesiones.createIndex({ caducaEn: 1 }, { expireAfterSeconds: 0 });

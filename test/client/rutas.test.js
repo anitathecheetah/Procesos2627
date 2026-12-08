@@ -33,3 +33,13 @@ test("los identificadores son únicos y hay título para cada sección", () => {
   assert.equal(tituloDeSeccion("rankings"), "Rankings");
   assert.equal(tituloDeSeccion("zzz"), "");
 });
+
+test("el token de recuperación se lee de #/acceso/restablecer/<token>", async () => {
+  const { tokenDeRecuperacion } = await import("../../client/js/rutas.js");
+  const token = "a1".repeat(32);
+  assert.equal(tokenDeRecuperacion(`#/acceso/restablecer/${token}`), token);
+  assert.equal(tokenDeRecuperacion(`#/acceso/restablecer/${token}/`), token);
+  for (const hash of ["#/acceso", "#/acceso/restablecer/", "#/acceso/restablecer/corto", `#/cuenta/restablecer/${token}`, `#/acceso/restablecer/${token}x`, undefined]) {
+    assert.equal(tokenDeRecuperacion(hash), null);
+  }
+});

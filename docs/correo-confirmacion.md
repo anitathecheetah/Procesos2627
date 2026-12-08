@@ -35,3 +35,13 @@ Gmail limita el envío diario (unos 500 correos); basta para este proyecto.
 ## Pruebas
 
 Se hacen con el envío simulado de nodemailer (`jsonTransport`): no sale ningún correo real. Cubren el contenido del correo, el escape del nombre, el fallo del servidor de correo sin romper el registro y el flujo completo registro → correo → enlace → cuenta activa → inicio de sesión.
+
+## Recuperación de contraseña
+
+En «Iniciar sesión» hay un formulario «¿Olvidaste la contraseña?». Al enviar el email (`POST /api/usuarios/recuperar`):
+
+- Si hay una cuenta **activa**, se guarda un token aleatorio de 64 caracteres con caducidad de **una hora** y se envía un correo con el enlace `URL_PUBLICA/#/acceso/restablecer/<token>`. El token va tras el `#` para que no llegue a los registros del servidor.
+- La respuesta es siempre `204`, exista o no la cuenta (o esté pendiente), para no revelar qué emails están registrados.
+- Sin la configuración de correo (`SMTP_*`, `URL_PUBLICA`) no se envía nada y solo se anota en el log que se pidió, sin el enlace.
+
+El enlace abre el formulario «Elegir contraseña nueva» (`POST /api/usuarios/restablecer`): la nueva contraseña debe cumplir la misma política que el alta. El token se gasta al usarse y un token caducado, inventado o ya usado responde `400`.

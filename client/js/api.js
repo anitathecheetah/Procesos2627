@@ -55,6 +55,8 @@ export const miSolicitudDirector = () => peticion("GET", "/directores/solicitude
 export const solicitudesPendientes = () => peticion("GET", "/directores/solicitudes");
 export const resolverSolicitud = (id, datos) => peticion("PUT", `/directores/solicitudes/${encodeURIComponent(id)}`, datos);
 export const panelDelClub = () => peticion("GET", "/directores/panel");
+export const pedirRecuperacion = (datos) => peticion("POST", "/usuarios/recuperar", datos);
+export const restablecerPassword = (datos) => peticion("POST", "/usuarios/restablecer", datos);
 export const cambiarPassword = (datos) => peticion("PUT", "/usuarios/yo/password", datos);
 
 // --- Resultados (consultas públicas) ---

@@ -33,6 +33,12 @@ export function seccionDeHash(hash, { esAdmin = false, sesion } = {}) {
   return seccion.id;
 }
 
+// Token del enlace de recuperación (#/acceso/restablecer/<token>), o null si la dirección no lo trae.
+export function tokenDeRecuperacion(hash) {
+  const m = /^#\/acceso\/restablecer\/([0-9a-f]{64})\/?$/.exec(String(hash ?? ""));
+  return m ? m[1] : null;
+}
+
 // Secciones del menú lateral. «Iniciar sesión» no está: se llega desde la zona de usuario.
 export function seccionesVisibles({ esAdmin = false, sesion } = {}) {
   return SECCIONES.filter((s) => s.enMenu !== false && (!s.soloAdmin || esAdmin) && (!s.soloConSesion || sesion === true));
