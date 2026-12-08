@@ -1,4 +1,5 @@
 // Utilidades de DOM y formato compartidas por las vistas. Todo el texto entra con textContent, nunca como HTML.
+import { hashDeFicha } from "./datosCuenta.js";
 export function formatearTiempo(segundos) {
   if (segundos === null || segundos === undefined) return "—";
   const total = Math.round(segundos);
@@ -28,6 +29,9 @@ export function estadoVacio(vacio, etiqueta = "div") {
   if (vacio.accion) caja.append(el("a", vacio.accion.texto, { href: `#/${vacio.accion.seccion}`, className: "accion-vacio" }));
   return caja;
 }
+
+// Nombre de un atleta que lleva a su perfil (la ficha de la pestaña Carreras).
+export const enlaceAtleta = (nombre, id) => el("a", nombre, { href: hashDeFicha(id), className: "enlace-atleta" });
 
 export function enlace(texto, alPulsar) {
   const b = el("button", texto, { type: "button", className: "enlace" });

@@ -13,6 +13,7 @@ import { panelResumen, panelSplits, panelPrediccion, crearAjusteDistancias } fro
 import { resumenCarrera } from "./segmentos.js";
 import { VACIOS } from "./vacios.js";
 import { el, enlace, estadoVacio, tabla, formatearTiempo, formatearFecha } from "./dom.js";
+import { clubConColor, comunidadConBandera } from "./insignias.js";
 
 // Texto del cambio de Elo con su color: verde si sube, rojo si baja (el signo también va en el texto).
 function celdaElo(elo) {
@@ -187,15 +188,38 @@ export function mostrarDetallePrueba({ prueba, clasificacion, mejoresSegmentos }
   pintar();
 }
 
+// «Licencia: [bandera] Comunidad»; sin comunidad conocida no se muestra la línea.
+function lineaComunidad(comunidad) {
+  if (!comunidad) return el("p", "", { hidden: true });
+  const p = el("p");
+  p.append("Licencia: ", comunidadConBandera(comunidad));
+  return p;
+}
+
+// Clubes por temporada, cada uno con el color de su maillot.
+function lineaClubes(clubes) {
+  if (!clubes.length) return el("p", "Sin club registrado.");
+  const p = el("p");
+  p.append("Clubes: ");
+  clubes.forEach((c, i) => {
+    if (i) p.append(" · ");
+    p.append(`${c.temporada}: `, c.club ? clubConColor(c.club) : "—");
+  });
+  return p;
+}
+
 export function mostrarFichaAtleta({ atleta, clubes, resultados, elo = [] }, { alElegirPrueba, alVolver }) {
   alternarVista([
     migas(atleta.nombre, alVolver),
     el("h3", atleta.nombre),
     el("p", `Año de nacimiento: ${atleta.anioNacimiento}`, { className: "suave" }),
-    el("p", clubes.length ? `Clubes: ${clubes.map((c) => `${c.temporada}: ${c.club?.nombre ?? "—"}`).join(" · ")}` : "Sin club registrado."),
-    tabla(["Fecha", "Prueba", "Pos.", "Tiempo", "Notas"], resultados.map((r) => [
+    lineaComunidad(atleta.comunidad),
+    lineaClubes(clubes),
+    tabla(["Fecha", "Prueba", "Club", "Licencia", "Pos.", "Tiempo", "Notas"], resultados.map((r) => [
       formatearFecha(r.prueba.fecha),
       enlace(r.prueba.nombre, () => alElegirPrueba({ id: r.pruebaId })),
+      clubConColor(r.club),
+      comunidadConBandera(r.comunidad),
       r.estado === "finalizado" ? r.posicion : ESTADOS[r.estado],
       r.estado === "finalizado" ? formatearTiempo(r.tiempoTotal) : "—",
       r.sanciones.map(textoSancion).join(" · "),

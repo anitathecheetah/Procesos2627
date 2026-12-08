@@ -6,7 +6,8 @@ import {
   retrasosPorSegmento, posicionesPorSegmento, marcasDeRetraso, marcasDePosicion, marcasEnRango, estaResaltada, clubesDe, comunidadesDe,
   tonoDeSerie, tipoDeSegmento, separarEtiquetas, PASOS_TIEMPO, PASOS_PUESTO,
 } from "./graficoCarrera.js";
-import { banderaDe, ANCHO_BANDERA, ALTO_BANDERA } from "./banderasComunidad.js";
+import { banderaSvg } from "./insignias.js";
+import { hashDeFicha } from "./datosCuenta.js";
 import { el, formatearTiempoCorto } from "./dom.js";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -54,23 +55,6 @@ const GRAFICOS = {
 
 export const panelGraficoCarrera = (datos) => panelGrafico("carrera", datos);
 export const panelGraficoPosiciones = (datos) => panelGrafico("posiciones", datos);
-
-// Bandera de una comunidad como SVG; sin bandera conocida, una casilla gris con sus iniciales.
-function banderaSvg(comunidad) {
-  const formas = banderaDe(comunidad);
-  const nodo = svg("svg", { viewBox: `0 0 ${ANCHO_BANDERA} ${ALTO_BANDERA}`, class: "bandera", "aria-hidden": "true", focusable: "false" });
-  if (!formas) {
-    nodo.append(svg("rect", { x: 0, y: 0, width: ANCHO_BANDERA, height: ALTO_BANDERA, fill: "#8c8c8c" }));
-    nodo.append(svg("text", { x: 15, y: 14, "text-anchor": "middle", fill: "#ffffff", "font-size": 9, "font-weight": 700 }, comunidad.slice(0, 3).toUpperCase()));
-    return nodo;
-  }
-  for (const f of formas) {
-    if (f.t === "rect") nodo.append(svg("rect", { x: f.x, y: f.y, width: f.w, height: f.h, fill: f.fill }));
-    else if (f.t === "poly") nodo.append(svg("polygon", { points: f.points, fill: f.fill }));
-    else nodo.append(svg("circle", { cx: f.cx, cy: f.cy, r: f.r, fill: f.fill }));
-  }
-  return nodo;
-}
 
 function panelGrafico(tipo, { prueba, clasificacion }) {
   const g = GRAFICOS[tipo];
@@ -202,7 +186,7 @@ function panelGrafico(tipo, { prueba, clasificacion }) {
     grupos.forEach((grupo, k) => {
       const activa = estaResaltada(series[k], seleccion);
       grupo.classList.toggle("resaltada", activa);
-      grupo.querySelectorAll(".grafico-punto, .grafico-nombre, .grafico-bandera-final").forEach((nodo) => nodo.remove());
+      grupo.querySelectorAll(".grafico-punto, .grafico-nombre-enlace").forEach((nodo) => nodo.remove());
       if (activa) activas.push(k);
       else grafico.insertBefore(grupo, capaResaltada);
     });
@@ -213,7 +197,11 @@ function panelGrafico(tipo, { prueba, clasificacion }) {
       const s = series[k], grupo = grupos[k], v = valoresDe(s);
       capaResaltada.append(grupo);
       for (const p of puntosVisibles()) grupo.append(svg("circle", { cx: x(p), cy: y(v[p]), r: 3.5, class: "grafico-punto" }));
-      grupo.append(svg("text", { x: ANCHO - DER + 8, y: alturas[n] + 4, class: "grafico-nombre" }, nombreCorto(s.nombre)));
+      // El nombre lleva al perfil del atleta; pulsarlo no cambia la selección del gráfico.
+      const vinculo = svg("a", { href: hashDeFicha(s.id), class: "grafico-nombre-enlace" });
+      vinculo.append(svg("text", { x: ANCHO - DER + 8, y: alturas[n] + 4, class: "grafico-nombre" }, nombreCorto(s.nombre)));
+      vinculo.addEventListener("click", (e) => e.stopPropagation());
+      grupo.append(vinculo);
     });
     grafico.classList.toggle("con-resaltado", activas.length > 0);
 

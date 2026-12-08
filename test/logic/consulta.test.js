@@ -99,6 +99,20 @@ test("fichaAtleta: clubes por temporada e historial de sus dos pruebas con sanci
   assert.equal(ficha.resultados[1].sanciones[0].pares[0].accion, "DSQ");
 });
 
+test("fichaAtleta: la comunidad de la licencia sale en cada resultado y en el atleta (la del resultado más reciente que la tenga)", async () => {
+  const { repos, consulta } = await preparar();
+  const [ana] = await consulta.buscarAtletas("ana lopez");
+  const propios = await repos.resultados.listar({ atletaId: ana.id });
+  for (const r of propios) await repos.resultados.actualizar({ ...r, federacion: undefined });
+  const antes = await consulta.fichaAtleta(ana.id);
+  assert.equal(antes.atleta.comunidad, undefined); // sin federación en los resultados, no se inventa una comunidad
+  const reciente = antes.resultados[0];
+  for (const r of propios) await repos.resultados.actualizar({ ...r, federacion: r.pruebaId === reciente.pruebaId ? "CLM" : "MAD" });
+  const ficha = await consulta.fichaAtleta(ana.id);
+  assert.deepEqual(ficha.resultados.map((r) => r.comunidad), ["Castilla-La Mancha", "Comunidad de Madrid"]);
+  assert.equal(ficha.atleta.comunidad, "Castilla-La Mancha");
+});
+
 test("ERROR: atleta inexistente", async () => {
   const { consulta } = await preparar();
   await assert.rejects(consulta.fichaAtleta("nada"), codigo("NO_ENCONTRADO"));

@@ -1,5 +1,5 @@
 // Presentación del panel Inicio: solo construye el DOM. Todo el texto entra con textContent.
-import { el, estadoVacio, formatearFecha } from "./dom.js";
+import { el, estadoVacio, formatearFecha, enlaceAtleta } from "./dom.js";
 import { claseDeporte, nombreDeporte } from "./deportes.js";
 import { textoDias } from "./cuentaAtras.js";
 import { VACIOS } from "./vacios.js";
@@ -27,7 +27,7 @@ export function pintarTop(idCaja, deporte, filas) {
   const lista = el("ol", undefined, { className: "top-ranking" });
   for (const f of filas) {
     const li = el("li");
-    li.append(el("span", f.atleta.nombre), el("span", String(f.rating), { className: "suave" }));
+    li.append(enlaceAtleta(f.atleta.nombre, f.atleta.id), el("span", String(f.rating), { className: "suave" }));
     lista.append(li);
   }
   caja.replaceChildren(titulo, lista, enlaceA("Ver el ranking completo", "#/rankings"));

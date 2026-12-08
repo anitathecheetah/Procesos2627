@@ -1,7 +1,7 @@
 // Presentación del ranking Elo: solo construye el DOM. Todo el texto entra con textContent.
 import { fondoDeColores } from "./coloresClub.js";
 import { VACIOS } from "./vacios.js";
-import { estadoVacio, el } from "./dom.js";
+import { estadoVacio, el, enlaceAtleta } from "./dom.js";
 import { claseCambioElo, textoVariacion } from "./elo.js";
 import { podioDeFilas, claseMedalla, MEDALLAS } from "./podio.js";
 
@@ -37,10 +37,15 @@ const VACIO = { atletas: VACIOS.rankingAtletas, clubes: VACIOS.rankingClubes };
 function filaDeAtleta(f) {
   const variacion = el("span", textoVariacion(f.ultimoCambio), { className: claseCambioElo(f.ultimoCambio) });
   variacion.title = typeof f.ultimoCambio === "number" ? "Cambio de Elo en su última prueba" : "";
-  return [f.posicion, f.atleta.nombre, f.club, f.comunidad, f.rating, variacion, f.pruebas];
+  return [f.posicion, enlaceAtleta(f.atleta.nombre, f.atleta.id), f.club, f.comunidad, f.rating, variacion, f.pruebas];
 }
 function filaDeClub(f) {
-  return [f.posicion, f.club, f.rating, f.atletas, f.mejores.map((m) => `${m.nombre} (${m.rating})`).join(", ")];
+  const mejores = el("span");
+  f.mejores.forEach((m, i) => {
+    if (i) mejores.append(", ");
+    mejores.append(enlaceAtleta(m.nombre, m.id), ` (${m.rating})`);
+  });
+  return [f.posicion, f.club, f.rating, f.atletas, mejores];
 }
 
 // vista: "atletas" (por defecto) o "clubes". Cambia la cabecera de la tabla según la vista.
@@ -84,10 +89,12 @@ function mostrarPodio(filas, vista) {
   const zona = document.getElementById("ranking-podio");
   zona.replaceChildren(...filas.map((f) => {
     const caja = el("div", undefined, { className: "mini-tarjeta" });
-    const nombre = vista === "clubes" ? f.club.nombre : f.atleta.nombre;
+    const nombre = vista === "clubes" ? f.club.nombre : enlaceAtleta(f.atleta.nombre, f.atleta.id);
+    const fuerte = el("strong");
+    fuerte.append(nombre);
     caja.append(
       el("span", `${MEDALLAS[f.posicion]} ${f.posicion}.º`, { className: `medalla ${claseMedalla(f.posicion)}`.trim() }),
-      el("strong", nombre),
+      fuerte,
       el("span", `${f.rating} Elo`, { className: "suave" }),
     );
     return caja;
