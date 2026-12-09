@@ -231,7 +231,7 @@ export function crearRutasApi({ usuarios, importacion, sanciones, consulta, rank
   // Clasificación por equipos de la liga junto al ranking por calidad (pública) y su importación (solo admin).
   // El cuerpo de la importación es JSON: { temporada, nombre, texto } con una línea "puesto;club;puntos" por equipo.
   router.get("/ranking/:deporte/liga", manejar(async (req, res) => {
-    res.status(200).json(await liga.comparativa(req.params.deporte, { temporada: req.query.temporada }));
+    res.status(200).json(await liga.comparativa(req.params.deporte, { temporada: req.query.temporada, categoria: req.query.categoria }));
   }));
   router.post("/ranking/:deporte/liga", exigirSesion, manejar(async (req, res) => {
     res.status(200).json(await liga.importar(req.usuarioId, req.params.deporte, req.body ?? {}));

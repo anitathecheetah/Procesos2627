@@ -4,6 +4,7 @@ import { indiceTrasTecla } from "./navegacionPestanas.js";
 import { mostrarRanking, mostrarAvisoRanking, mostrarLiga } from "./vistaRanking.js";
 
 let pagina = 1;
+let categoriaLiga = ""; // categoría de la liga elegida (vacía: la primera que haya)
 const deporte = () => document.getElementById("ranking-deporte").value;
 const pestanas = [...document.querySelectorAll("#ranking-pestanas [role=tab]")];
 const vista = () => pestanas.find((b) => b.getAttribute("aria-selected") === "true").dataset.vista;
@@ -18,6 +19,7 @@ function elegirVista(i) {
   document.getElementById("ranking-comunidad-etiqueta").hidden = !soloAtletas; // la comunidad solo filtra atletas
   document.getElementById("ranking-comunidad-nota").hidden = !soloAtletas;
   pagina = 1;
+  categoriaLiga = "";
   cargar();
 }
 pestanas.forEach((b, i) => {
@@ -38,7 +40,7 @@ async function cargar() {
     const datos = vista() === "clubes" ? await rankingClubes(deporte(), sexo, pagina) : await ranking(deporte(), sexo, pagina, document.getElementById("ranking-comunidad").value);
     mostrarRanking(datos, vista());
     // La liga se muestra solo en la vista de clubes, junto al ranking por calidad. Si falla, no tapa el ranking.
-    mostrarLiga(vista() === "clubes" ? await ligaClubes(deporte()).catch(() => ({ filas: [] })) : { filas: [] });
+    mostrarLiga(vista() === "clubes" ? await ligaClubes(deporte(), categoriaLiga).catch(() => ({ filas: [] })) : { filas: [] }, (c) => { categoriaLiga = c; cargar(); });
   } catch (error) {
     mostrarAvisoRanking(error.message || "No se pudo cargar el ranking.");
   }

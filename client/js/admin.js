@@ -90,7 +90,7 @@ document.getElementById("form-recalcular").addEventListener("submit", (evento) =
 
 document.getElementById("form-liga").addEventListener("submit", (evento) => {
   const f = evento.currentTarget.elements;
-  enviar(evento, "aviso-liga", async () => resumenLiga(await importarLiga(f.deporte.value, { temporada: f.temporada.value.trim(), nombre: f.nombre.value, texto: f.texto.value })));
+  enviar(evento, "aviso-liga", async () => resumenLiga(await importarLiga(f.deporte.value, { temporada: f.temporada.value.trim(), categoria: f.categoria.value, nombre: f.nombre.value, texto: f.texto.value })));
 });
 
 async function cargarPruebasParaSanciones() {
