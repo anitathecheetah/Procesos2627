@@ -179,6 +179,9 @@
             <select name="deporte"><option value="duatlon">Duatlón</option><option value="triatlon">Triatlón</option></select>
           </label>
           <label>Temporada <input name="temporada" inputmode="numeric" maxlength="4" size="5" placeholder="2026"></label>
+          <label>Categoría
+            <select name="categoria"><option value="">Sin categoría</option><option value="1M">1ª División masculina</option><option value="1F">1ª División femenina</option><option value="2M">2ª División masculina</option><option value="2F">2ª División femenina</option></select>
+          </label>
           <label>Nombre de la liga <input name="nombre" maxlength="100" placeholder="Liga Nacional"></label>
           <label class="ancho">Clasificación <textarea name="texto" rows="6" placeholder="1;Club Uno;100&#10;2;Club Dos;85"></textarea></label>
           <button type="submit">Importar liga</button>
@@ -266,6 +269,7 @@
       </div>
       <section id="ranking-liga" hidden>
         <h3 id="ranking-liga-titulo"></h3>
+        <label>Categoría <select id="ranking-liga-categoria" hidden></select></label>
         <p class="suave pequeno">Clasificación por equipos de la liga junto al puesto del club en el ranking por calidad (media del Elo de sus mejores atletas).</p>
         <div class="tabla-desplazable">
           <table id="tabla-liga">

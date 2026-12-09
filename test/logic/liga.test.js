@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parsearClasificacionEquipos, puntuarEquipos, crearServicioLiga } from "../../server/logic/liga.js";
+import { parsearClasificacionEquipos, puntuarEquipos, crearServicioLiga, puntosSuperSprint, clasificarClubesSuperSprint } from "../../server/logic/liga.js";
 import { crearServicioRanking } from "../../server/logic/ranking.js";
 import { crearServicioImportacion } from "../../server/logic/importacion.js";
 import { crearServicioDominio } from "../../server/logic/dominio.js";
@@ -50,7 +50,7 @@ async function carrera({ repos, importacion, ranking }) {
 test("importar guarda la clasificación, avisa de los clubes desconocidos y sustituye la de la misma temporada", async () => {
   const p = preparar(); await carrera(p);
   const r = await p.liga.importar("a", "duatlon", { temporada: 2026, nombre: "Liga 2026", texto: "1;Club Tres\n2;club  uno\n3;Club Fantasma" });
-  assert.deepEqual(r, { deporte: "duatlon", temporada: "2026", equipos: 3, sinCoincidencia: ["Club Fantasma"] });
+  assert.deepEqual(r, { deporte: "duatlon", temporada: "2026", categoria: "", equipos: 3, sinCoincidencia: ["Club Fantasma"] });
   await p.liga.importar("a", "duatlon", { temporada: 2026, texto: "1;Club Uno" });
   assert.equal((await p.repos.ligas.listar()).length, 1);
   assert.equal((await p.liga.comparativa("duatlon")).filas.length, 1);
@@ -69,7 +69,7 @@ test("comparativa junta liga y calidad: puestos, puntos, Elo y diferencia", asyn
 
 test("comparativa sin liga devuelve filas vacías; sin temporada usa la más reciente", async () => {
   const p = preparar(); await carrera(p);
-  assert.deepEqual(await p.liga.comparativa("duatlon"), { deporte: "duatlon", temporada: null, nombre: "", filas: [] });
+  assert.deepEqual(await p.liga.comparativa("duatlon"), { deporte: "duatlon", temporada: null, categoria: "", categorias: [], nombre: "", filas: [] });
   await p.liga.importar("a", "duatlon", { temporada: 2025, texto: "1;Club Uno" });
   await p.liga.importar("a", "duatlon", { temporada: 2026, texto: "1;Club Dos" });
   assert.equal((await p.liga.comparativa("duatlon")).temporada, "2026");
@@ -82,4 +82,42 @@ test("importar exige ser administrador, deporte y temporada válidos", async () 
   await assert.rejects(p.liga.importar("a", "natacion", { temporada: 2026, texto: "1;A" }), codigo("DATOS_INVALIDOS"));
   await assert.rejects(p.liga.importar("a", "duatlon", { temporada: "26", texto: "1;A" }), codigo("DATOS_INVALIDOS"));
   await assert.rejects(p.liga.importar("a", "duatlon", { temporada: 2026, texto: "" }), codigo("DATOS_INVALIDOS"));
+});
+
+test("puntosSuperSprint: series de 30 a 1, final de 90 a 3 de 3 en 3, y 0 fuera de 1..30", () => {
+  assert.deepEqual([1, 2, 30].map((p) => puntosSuperSprint("serie", p)), [30, 29, 1]);
+  assert.deepEqual([1, 2, 3, 30].map((p) => puntosSuperSprint("final", p)), [90, 87, 84, 3]);
+  assert.deepEqual([0, 31, 1.5, null].map((p) => puntosSuperSprint("serie", p)), [0, 0, 0, 0]);
+  assert.throws(() => puntosSuperSprint("repesca", 1), codigo("DATOS_INVALIDOS"));
+});
+
+test("clasificarClubesSuperSprint suma los puntos de los deportistas y desempata por el mejor deportista", () => {
+  const r = clasificarClubesSuperSprint([
+    { fase: "serie", posicion: 1, atleta: "ana", club: "A" }, // 30
+    { fase: "final", posicion: 3, atleta: "ana", club: "A" }, // 84 -> ana 114
+    { fase: "serie", posicion: 2, atleta: "bea", club: "B" }, // 29
+    { fase: "final", posicion: 1, atleta: "bea", club: "B" }, // 90 -> bea 119
+    { fase: "serie", posicion: 5, atleta: "cris", club: "C" }, // 26
+    { fase: "serie", posicion: 4, atleta: "dani", club: "C" }, // 27 -> C: 53
+    { fase: "serie", posicion: 31, atleta: "eli", club: "D" }, // no puntúa
+    { fase: "serie", posicion: 3, atleta: "fran", club: "" }, // sin club
+  ]);
+  assert.deepEqual(r.map((c) => [c.puesto, c.club, c.puntos]), [[1, "B", 119], [2, "A", 114], [3, "C", 53]]);
+  const empate = clasificarClubesSuperSprint([
+    { fase: "serie", posicion: 1, atleta: "a1", club: "A" }, { fase: "serie", posicion: 30, atleta: "a2", club: "A" }, // 31, mejor 30
+    { fase: "serie", posicion: 15, atleta: "b1", club: "B" }, { fase: "serie", posicion: 16, atleta: "b2", club: "B" }, // 31, mejor 16
+  ]);
+  assert.deepEqual(empate.map((c) => c.club), ["A", "B"]);
+});
+
+test("las ligas se guardan por categoría y la comparativa usa el ranking de calidad del sexo de la categoría", async () => {
+  const p = preparar(); await carrera(p);
+  await p.liga.importar("a", "duatlon", { temporada: 2026, categoria: "1M", texto: "1;Club Uno;100" });
+  await p.liga.importar("a", "duatlon", { temporada: 2026, categoria: "1F", texto: "1;Club Dos;100" });
+  assert.equal((await p.repos.ligas.listar()).length, 2);
+  const m = await p.liga.comparativa("duatlon", { categoria: "1M" });
+  assert.deepEqual([m.categoria, m.categorias, m.filas.map((f) => f.club.nombre)], ["1M", ["1F", "1M"], ["Club Uno"]]);
+  assert.equal((await p.liga.comparativa("duatlon")).categoria, "1F"); // sin pedir categoría, la primera
+  await assert.rejects(p.liga.importar("a", "duatlon", { temporada: 2026, categoria: "9X", texto: "1;A" }), codigo("DATOS_INVALIDOS"));
+  await assert.rejects(p.liga.comparativa("duatlon", { categoria: "9X" }), codigo("DATOS_INVALIDOS"));
 });

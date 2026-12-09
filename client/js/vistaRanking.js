@@ -3,7 +3,7 @@ import { fondoDeColores } from "./coloresClub.js";
 import { VACIOS } from "./vacios.js";
 import { estadoVacio, el, enlaceAtleta } from "./dom.js";
 import { claseCambioElo, textoVariacion } from "./elo.js";
-import { textoDiferencia } from "./liga.js";
+import { textoDiferencia, nombreCategoria } from "./liga.js";
 import { podioDeFilas, claseMedalla, MEDALLAS } from "./podio.js";
 
 function celda(texto) {
@@ -103,11 +103,22 @@ function mostrarPodio(filas, vista) {
 }
 
 // Clasificación de la liga junto al ranking por calidad. Sin liga importada la zona queda oculta.
-export function mostrarLiga({ temporada, nombre, filas }) {
+export function mostrarLiga({ temporada, nombre, categoria, categorias = [], filas }, alElegirCategoria = () => {}) {
   const zona = document.getElementById("ranking-liga");
   zona.hidden = !filas.length;
   if (!filas.length) return;
-  document.getElementById("ranking-liga-titulo").textContent = `Liga ${nombre || temporada}: resultado frente a calidad`;
+  const cat = nombreCategoria(categoria);
+  document.getElementById("ranking-liga-titulo").textContent = `${nombre || `Liga ${temporada}`}${cat ? ` · ${cat}` : ""}: resultado frente a calidad`;
+  const selector = document.getElementById("ranking-liga-categoria");
+  selector.hidden = categorias.length < 2;
+  selector.replaceChildren(...categorias.map((c) => {
+    const o = document.createElement("option");
+    o.value = c;
+    o.textContent = nombreCategoria(c) || c;
+    o.selected = c === categoria;
+    return o;
+  }));
+  selector.onchange = () => alElegirCategoria(selector.value);
   const cuerpo = document.querySelector("#tabla-liga tbody");
   cuerpo.replaceChildren(...filas.map((f) => {
     const tr = document.createElement("tr");

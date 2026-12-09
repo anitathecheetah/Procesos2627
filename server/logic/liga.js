@@ -42,6 +42,43 @@ export function puntuarEquipos(filas) {
   return filas.map((f) => ({ ...f, puntos: f.puntos ?? filas.length - f.puesto + 1 }));
 }
 
+// Categorías de la liga: 1ª y 2ª División, masculina y femenina. Sin categoría ("") es una clasificación única.
+export const CATEGORIAS_LIGA = Object.freeze({ "1M": "1ª División masculina", "1F": "1ª División femenina", "2M": "2ª División masculina", "2F": "2ª División femenina" });
+const categoriaValida = (c) => {
+  if (c === undefined || c === null || c === "") return "";
+  if (!CATEGORIAS_LIGA[c]) throw new ErrorLogica("DATOS_INVALIDOS", `La categoría debe ser una de: ${Object.keys(CATEGORIAS_LIGA).join(", ")}`);
+  return c;
+};
+
+// Puntos de un deportista en el Campeonato de España SuperSprint por Clubes (1ª y 2ª División, normativa 2026):
+// en las series (30 deportistas) del 1.º al 30.º: 30 a 1 puntos; en la final (30 deportistas), 90 puntos al 1.º y
+// 3 menos por puesto. Fuera de 1..30 no puntúa.
+export function puntosSuperSprint(fase, posicion) {
+  if (!Number.isInteger(posicion) || posicion < 1 || posicion > 30) return 0;
+  if (fase === "serie") return 31 - posicion;
+  if (fase === "final") return 93 - 3 * posicion;
+  throw new ErrorLogica("DATOS_INVALIDOS", "La fase debe ser serie o final");
+}
+
+// Clasificación por clubes a partir de los resultados de los deportistas: [{ fase, posicion, atleta, club }].
+// Los puntos del club son la suma de los de sus deportistas; el desempate lo gana el club con el deportista que
+// más puntos suma (series + final), y si sigue el empate, el nombre. Devuelve [{ puesto, club, puntos, mejorAtleta }].
+export function clasificarClubesSuperSprint(resultados) {
+  const clubes = new Map();
+  for (const r of resultados) {
+    const pts = puntosSuperSprint(r.fase, r.posicion);
+    if (!pts || !r.club) continue;
+    const c = clubes.get(r.club) ?? { club: r.club, puntos: 0, atletas: new Map() };
+    c.puntos += pts;
+    c.atletas.set(r.atleta, (c.atletas.get(r.atleta) ?? 0) + pts);
+    clubes.set(r.club, c);
+  }
+  return [...clubes.values()]
+    .map((c) => ({ club: c.club, puntos: c.puntos, mejorAtleta: Math.max(...c.atletas.values()) }))
+    .sort((a, b) => b.puntos - a.puntos || b.mejorAtleta - a.mejorAtleta || a.club.localeCompare(b.club, "es"))
+    .map((c, i) => ({ puesto: i + 1, ...c }));
+}
+
 export function crearServicioLiga({ repos, usuarios, ranking, log = { info() {} } }) {
   const exigirDeporte = (d) => {
     if (!DEPORTES.includes(d)) throw new ErrorLogica("DATOS_INVALIDOS", `El deporte debe ser uno de: ${DEPORTES.join(", ")}`);
@@ -55,32 +92,40 @@ export function crearServicioLiga({ repos, usuarios, ranking, log = { info() {} 
   return {
     // Importa (o sustituye) la clasificación por equipos de un deporte y temporada. Solo administradores.
     // Los clubes que no están en el sistema se guardan igualmente por nombre y se avisan en `sinCoincidencia`.
-    async importar(solicitanteId, deporte, { temporada, nombre = "", texto } = {}) {
+    async importar(solicitanteId, deporte, { temporada, categoria, nombre = "", texto } = {}) {
       await usuarios.exigirAdministrador(solicitanteId);
       exigirDeporte(deporte);
       const anio = exigirTemporada(temporada);
+      const cat = categoriaValida(categoria);
       const filas = puntuarEquipos(parsearClasificacionEquipos(texto));
       const guardadas = [];
       for (const f of filas) {
         const club = await clubDe(f.club);
         guardadas.push({ puesto: f.puesto, puntos: f.puntos, nombre: club?.nombre ?? f.club, clubId: club?.id ?? null });
       }
-      const previa = await repos.ligas.buscarUno({ deporte, temporada: anio });
-      const liga = { id: previa?.id ?? `liga:${deporte}:${anio}`, deporte, temporada: anio, nombre: String(nombre).trim().slice(0, 100), filas: guardadas };
+      const previa = await repos.ligas.buscarUno({ deporte, temporada: anio, categoria: cat });
+      const liga = { id: previa?.id ?? `liga:${deporte}:${anio}:${cat}`, deporte, temporada: anio, categoria: cat, nombre: String(nombre).trim().slice(0, 100), filas: guardadas };
       if (previa) await repos.ligas.actualizar(liga); else await repos.ligas.crear(liga);
       log.info?.({ deporte, temporada: anio, equipos: guardadas.length }, "Clasificación por equipos importada");
-      return { deporte, temporada: anio, equipos: guardadas.length, sinCoincidencia: guardadas.filter((g) => !g.clubId).map((g) => g.nombre) };
+      return { deporte, temporada: anio, categoria: cat, equipos: guardadas.length, sinCoincidencia: guardadas.filter((g) => !g.clubId).map((g) => g.nombre) };
     },
 
     // Ranking de liga junto al de calidad: una fila por club de la liga, con su puesto y puntos en la liga, y su
     // puesto y Elo medio en el ranking por calidad (null si el club no tiene ranking). `diferencia` = puesto de
     // calidad − puesto de liga (positivo: rinde en la liga por encima de lo que dice su calidad).
-    async comparativa(deporte, { temporada } = {}) {
+    async comparativa(deporte, { temporada, categoria } = {}) {
       exigirDeporte(deporte);
+      const cat = categoriaValida(categoria);
       const ligas = await repos.ligas.listar({ deporte });
-      const liga = temporada ? ligas.find((l) => l.temporada === String(temporada)) : [...ligas].sort((a, b) => b.temporada.localeCompare(a.temporada))[0];
-      if (!liga) return { deporte, temporada: temporada ? String(temporada) : null, nombre: "", filas: [] };
-      const calidad = new Map((await ranking.rankingClubes(deporte, { tamano: 100, minAtletas: 1 })).filas.map((f) => [f.club.id, f]));
+      const anio = temporada ? String(temporada) : [...ligas].sort((a, b) => b.temporada.localeCompare(a.temporada))[0]?.temporada ?? null;
+      const delAnio = ligas.filter((l) => l.temporada === anio);
+      const categorias = delAnio.map((l) => l.categoria).filter(Boolean).sort();
+      // Sin categoría pedida: la clasificación única si existe y si no, la primera categoría.
+      const liga = delAnio.find((l) => l.categoria === (cat || (delAnio.some((x) => !x.categoria) ? "" : categorias[0])));
+      if (!liga) return { deporte, temporada: anio, categoria: cat, categorias, nombre: "", filas: [] };
+      // Una categoría masculina/femenina se compara con el ranking por calidad de ese sexo.
+      const sexo = liga.categoria ? liga.categoria.slice(-1) : undefined;
+      const calidad = new Map((await ranking.rankingClubes(deporte, { tamano: 100, minAtletas: 1, sexo })).filas.map((f) => [f.club.id, f]));
       const filas = [];
       for (const g of liga.filas) {
         const c = g.clubId ? calidad.get(g.clubId) : null;
@@ -91,7 +136,7 @@ export function crearServicioLiga({ repos, usuarios, ranking, log = { info() {} 
           diferencia: c ? c.posicion - g.puesto : null,
         });
       }
-      return { deporte, temporada: liga.temporada, nombre: liga.nombre, filas };
+      return { deporte, temporada: liga.temporada, categoria: liga.categoria, categorias, nombre: liga.nombre, filas };
     },
   };
 }
