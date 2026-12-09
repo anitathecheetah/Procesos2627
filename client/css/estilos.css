@@ -307,3 +307,8 @@ a.enlace-atleta:focus-visible { outline: 2px solid var(--acento); outline-offset
 .grafico-nombre-enlace { cursor: pointer; }
 .grafico-nombre-enlace:hover .grafico-nombre { text-decoration: underline; }
 .comunidad-bandera { display: inline-flex; align-items: center; gap: .4rem; }
+
+/* Análisis por clubes de una prueba */
+.clubes-analisis details { border: 1px solid var(--borde); border-radius: 8px; margin: 0 0 8px; padding: 8px 12px; }
+.clubes-analisis summary { cursor: pointer; }
+.clubes-analisis .mejor-club { color: var(--acento); font-weight: 600; }

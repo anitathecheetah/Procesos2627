@@ -12,6 +12,7 @@ import { panelGraficoCarrera, panelGraficoPosiciones } from "./vistaGraficoCarre
 import { panelResumen, panelSplits, panelPrediccion, crearAjusteDistancias } from "./vistaCarrera.js";
 import { resumenCarrera } from "./segmentos.js";
 import { crearComparador } from "./vistaComparar.js";
+import { panelClubes } from "./vistaClubes.js";
 import { VACIOS } from "./vacios.js";
 import { el, enlace, estadoVacio, tabla, formatearTiempo, formatearFecha } from "./dom.js";
 import { clubConColor, comunidadConBandera } from "./insignias.js";
@@ -196,6 +197,7 @@ export function mostrarDetallePrueba({ prueba, clasificacion, mejoresSegmentos }
       { id: "posiciones", titulo: "Posiciones", contenido: () => panelGraficoPosiciones(datos) },
       { id: "comparar", titulo: "Comparar", contenido: comparador.nodos },
       { id: "clasificacion", titulo: "Clasificación", contenido: clasificacionNodos },
+      { id: "clubes", titulo: "Clubes", contenido: () => panelClubes(datos) },
       { id: "prediccion", titulo: "Predicción", contenido: () => panelPrediccion(prueba, alPredecir) },
     ])),
   ]);
