@@ -39,7 +39,7 @@ export const resumenSanciones = (r) => `${plural(r.cargadas, "sanción cargada",
 // { temporada, equipos, sinCoincidencia[] } al importar la clasificación por equipos de una liga.
 export function resumenLiga(r) {
   const aviso = r.sinCoincidencia?.length ? ` Clubes que no están en el sistema (se muestran sin ranking de calidad): ${r.sinCoincidencia.join(", ")}.` : "";
-  return `Liga ${r.temporada} importada: ${plural(r.equipos, "equipo", "equipos")}.${aviso}`;
+  return `Liga ${r.temporada}${r.categoria ? ` (${r.categoria})` : ""} importada: ${plural(r.equipos, "equipo", "equipos")}.${aviso}`;
 }
 
 // { pruebas, atletas }

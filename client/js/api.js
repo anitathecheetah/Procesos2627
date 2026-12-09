@@ -71,8 +71,8 @@ export const ranking = (deporte, sexo, pagina = 1, comunidad = "") =>
 export const comunidades = () => peticion("GET", "/comunidades");
 export const rankingClubes = (deporte, sexo, pagina = 1) =>
   peticion("GET", `/ranking/${encodeURIComponent(deporte)}/clubes?pagina=${pagina}&tamano=25${sexo ? `&sexo=${sexo}` : ""}`);
-export const ligaClubes = (deporte, temporada = "") =>
-  peticion("GET", `/ranking/${encodeURIComponent(deporte)}/liga${temporada ? `?temporada=${encodeURIComponent(temporada)}` : ""}`);
+export const ligaClubes = (deporte, categoria = "") =>
+  peticion("GET", `/ranking/${encodeURIComponent(deporte)}/liga${categoria ? `?categoria=${encodeURIComponent(categoria)}` : ""}`);
 export const importarLiga = (deporte, cuerpo) => peticion("POST", `/ranking/${encodeURIComponent(deporte)}/liga`, cuerpo);
 export const recalcularRanking = (deporte) => peticion("POST", `/ranking/${encodeURIComponent(deporte)}/recalcular`);
 
