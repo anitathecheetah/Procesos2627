@@ -32,3 +32,8 @@ test("hoja de estilos: foco visible, cabecera fija de tablas y estado vacío", (
   assert.match(css, /\.estado-vacio\s*\{/);
   assert.match(css, /\.accion-vacio\s*\{/);
 });
+
+test("hay estado vacío para la predicción sin atletas", () => {
+  assert.ok(VACIOS.prediccion.mensaje.includes("predicción"));
+  assert.equal(VACIOS.prediccion.accion.seccion, "rankings");
+});
