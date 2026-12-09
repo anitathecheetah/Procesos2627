@@ -11,6 +11,7 @@ import { migasDeCarreras } from "./migas.js";
 import { panelGraficoCarrera, panelGraficoPosiciones } from "./vistaGraficoCarrera.js";
 import { panelResumen, panelSplits, panelPrediccion, crearAjusteDistancias } from "./vistaCarrera.js";
 import { resumenCarrera } from "./segmentos.js";
+import { crearComparador } from "./vistaComparar.js";
 import { VACIOS } from "./vacios.js";
 import { el, enlace, estadoVacio, tabla, formatearTiempo, formatearFecha } from "./dom.js";
 import { clubConColor, comunidadConBandera } from "./insignias.js";
@@ -123,6 +124,12 @@ export function mostrarDetallePrueba({ prueba, clasificacion, mejoresSegmentos }
   filtros.append(campo("Atleta", "atleta", "Nombre o apellidos"), campo("Club", "club", "Nombre del club"), ...(comunidades.length ? [filtroComunidad] : []), ordenar);
   filtros.addEventListener("submit", (e) => e.preventDefault());
 
+  // Añade al atleta a la comparación y abre esa pestaña.
+  const botonComparar = (atleta) => {
+    const b = enlace("Comparar", () => { comparador.anadir(atleta.id); pestanas.abrir("comparar"); });
+    b.setAttribute("aria-label", `Comparar a ${atleta.nombre} con otros atletas`);
+    return b;
+  };
   const pintar = () => {
     const f = Object.fromEntries(new FormData(filtros));
     const visibles = filtrarClasificacion(clasificacion, f);
@@ -144,17 +151,19 @@ export function mostrarDetallePrueba({ prueba, clasificacion, mejoresSegmentos }
         ...tiempos,
         celdaElo(fila.elo),
         extras.join(" · "),
+        fila.estado === "finalizado" ? botonComparar(fila.atleta) : "",
       ];
     });
     contenedor.replaceChildren(
       el("p", `${visibles.length} de ${clasificacion.length} resultados`, { className: "suave" }),
-      tabla(["Pos.", "Atleta", "Club", "Licencia", "Dorsal", "Tiempo", ...nombres, "Elo", "Notas"], filas),
+      tabla(["Pos.", "Atleta", "Club", "Licencia", "Dorsal", "Tiempo", ...nombres, "Elo", "Notas", "Comparar"], filas),
     );
   };
   filtros.addEventListener("input", pintar);
 
   const datos = { prueba, clasificacion };
   let pestanas;
+  const comparador = crearComparador(datos);
   const ajuste = crearAjusteDistancias(prueba, resumenCarrera(clasificacion).medias, () => pestanas?.refrescar());
   const opciones = { alElegirAtleta, metros: ajuste.metros };
   const clasificacionNodos = () => [
@@ -179,6 +188,7 @@ export function mostrarDetallePrueba({ prueba, clasificacion, mejoresSegmentos }
       { id: "splits", titulo: "Splits", contenido: () => panelSplits(datos, opciones) },
       { id: "carrera", titulo: "Carrera", contenido: () => panelGraficoCarrera(datos) },
       { id: "posiciones", titulo: "Posiciones", contenido: () => panelGraficoPosiciones(datos) },
+      { id: "comparar", titulo: "Comparar", contenido: comparador.nodos },
       { id: "clasificacion", titulo: "Clasificación", contenido: clasificacionNodos },
       { id: "prediccion", titulo: "Predicción", contenido: () => panelPrediccion(prueba, alPredecir) },
     ])),
