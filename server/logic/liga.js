@@ -8,7 +8,7 @@ import { conColores } from "./coloresClubes.js";
 const MAX_EQUIPOS = 200;
 
 // Lee una clasificación por equipos: una línea por club, "puesto;club;puntos" (separador ; o tabulador;
-// los puntos son opcionales). Las líneas vacías o que empiezan por # se ignoran, y una primera línea de cabecera
+// el importador exige los puntos). Las líneas vacías o que empiezan por # se ignoran, y una primera línea de cabecera
 // (puesto no numérico) también. Devuelve [{ puesto, club, puntos|null }] ordenadas por puesto.
 export function parsearClasificacionEquipos(texto) {
   if (typeof texto !== "string" || !texto.trim()) throw new ErrorLogica("DATOS_INVALIDOS", "La clasificación por equipos está vacía");
@@ -36,12 +36,6 @@ export function parsearClasificacionEquipos(texto) {
   return filas.sort((a, b) => a.puesto - b.puesto);
 }
 
-// Puntos de cada club: los que traiga la clasificación; si no trae, tantos como equipos superados + 1
-// (el último puntúa 1 y el primero tantos como equipos hay).
-export function puntuarEquipos(filas) {
-  return filas.map((f) => ({ ...f, puntos: f.puntos ?? filas.length - f.puesto + 1 }));
-}
-
 // Categorías de la liga: 1ª y 2ª División, masculina y femenina. Sin categoría ("") es una clasificación única.
 export const CATEGORIAS_LIGA = Object.freeze({ "1M": "1ª División masculina", "1F": "1ª División femenina", "2M": "2ª División masculina", "2F": "2ª División femenina" });
 const categoriaValida = (c) => {
@@ -49,35 +43,6 @@ const categoriaValida = (c) => {
   if (!CATEGORIAS_LIGA[c]) throw new ErrorLogica("DATOS_INVALIDOS", `La categoría debe ser una de: ${Object.keys(CATEGORIAS_LIGA).join(", ")}`);
   return c;
 };
-
-// Puntos de un deportista en el Campeonato de España SuperSprint por Clubes (1ª y 2ª División, normativa 2026):
-// en las series (30 deportistas) del 1.º al 30.º: 30 a 1 puntos; en la final (30 deportistas), 90 puntos al 1.º y
-// 3 menos por puesto. Fuera de 1..30 no puntúa.
-export function puntosSuperSprint(fase, posicion) {
-  if (!Number.isInteger(posicion) || posicion < 1 || posicion > 30) return 0;
-  if (fase === "serie") return 31 - posicion;
-  if (fase === "final") return 93 - 3 * posicion;
-  throw new ErrorLogica("DATOS_INVALIDOS", "La fase debe ser serie o final");
-}
-
-// Clasificación por clubes a partir de los resultados de los deportistas: [{ fase, posicion, atleta, club }].
-// Los puntos del club son la suma de los de sus deportistas; el desempate lo gana el club con el deportista que
-// más puntos suma (series + final), y si sigue el empate, el nombre. Devuelve [{ puesto, club, puntos, mejorAtleta }].
-export function clasificarClubesSuperSprint(resultados) {
-  const clubes = new Map();
-  for (const r of resultados) {
-    const pts = puntosSuperSprint(r.fase, r.posicion);
-    if (!pts || !r.club) continue;
-    const c = clubes.get(r.club) ?? { club: r.club, puntos: 0, atletas: new Map() };
-    c.puntos += pts;
-    c.atletas.set(r.atleta, (c.atletas.get(r.atleta) ?? 0) + pts);
-    clubes.set(r.club, c);
-  }
-  return [...clubes.values()]
-    .map((c) => ({ club: c.club, puntos: c.puntos, mejorAtleta: Math.max(...c.atletas.values()) }))
-    .sort((a, b) => b.puntos - a.puntos || b.mejorAtleta - a.mejorAtleta || a.club.localeCompare(b.club, "es"))
-    .map((c, i) => ({ puesto: i + 1, ...c }));
-}
 
 export function crearServicioLiga({ repos, usuarios, ranking, log = { info() {} } }) {
   const exigirDeporte = (d) => {
@@ -97,7 +62,9 @@ export function crearServicioLiga({ repos, usuarios, ranking, log = { info() {} 
       exigirDeporte(deporte);
       const anio = exigirTemporada(temporada);
       const cat = categoriaValida(categoria);
-      const filas = puntuarEquipos(parsearClasificacionEquipos(texto));
+      const filas = parsearClasificacionEquipos(texto);
+      const sinPuntos = filas.find((f) => f.puntos === null);
+      if (sinPuntos) throw new ErrorLogica("DATOS_INVALIDOS", `Falta la puntuación del club «${sinPuntos.club}»: cada línea es puesto;club;puntos`);
       const guardadas = [];
       for (const f of filas) {
         const club = await clubDe(f.club);
