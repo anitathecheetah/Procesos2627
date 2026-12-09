@@ -36,5 +36,11 @@ export function resumenImportacion(r) {
 // { cargadas, descalificados }
 export const resumenSanciones = (r) => `${plural(r.cargadas, "sanción cargada", "sanciones cargadas")}, ${plural(r.descalificados, "descalificado", "descalificados")}.`;
 
+// { temporada, equipos, sinCoincidencia[] } al importar la clasificación por equipos de una liga.
+export function resumenLiga(r) {
+  const aviso = r.sinCoincidencia?.length ? ` Clubes que no están en el sistema (se muestran sin ranking de calidad): ${r.sinCoincidencia.join(", ")}.` : "";
+  return `Liga ${r.temporada} importada: ${plural(r.equipos, "equipo", "equipos")}.${aviso}`;
+}
+
 // { pruebas, atletas }
 export const resumenRecalculo = (r) => `Ranking recalculado: ${plural(r.pruebas, "prueba", "pruebas")} y ${plural(r.atletas, "atleta", "atletas")}.`;

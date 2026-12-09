@@ -3,6 +3,7 @@ import { fondoDeColores } from "./coloresClub.js";
 import { VACIOS } from "./vacios.js";
 import { estadoVacio, el, enlaceAtleta } from "./dom.js";
 import { claseCambioElo, textoVariacion } from "./elo.js";
+import { textoDiferencia } from "./liga.js";
 import { podioDeFilas, claseMedalla, MEDALLAS } from "./podio.js";
 
 function celda(texto) {
@@ -98,5 +99,19 @@ function mostrarPodio(filas, vista) {
       el("span", `${f.rating} Elo`, { className: "suave" }),
     );
     return caja;
+  }));
+}
+
+// Clasificación de la liga junto al ranking por calidad. Sin liga importada la zona queda oculta.
+export function mostrarLiga({ temporada, nombre, filas }) {
+  const zona = document.getElementById("ranking-liga");
+  zona.hidden = !filas.length;
+  if (!filas.length) return;
+  document.getElementById("ranking-liga-titulo").textContent = `Liga ${nombre || temporada}: resultado frente a calidad`;
+  const cuerpo = document.querySelector("#tabla-liga tbody");
+  cuerpo.replaceChildren(...filas.map((f) => {
+    const tr = document.createElement("tr");
+    tr.append(...[f.puestoLiga, f.club, f.puntos, f.puestoCalidad ?? "—", f.rating ?? "—", textoDiferencia(f.diferencia)].map(celda));
+    return tr;
   }));
 }

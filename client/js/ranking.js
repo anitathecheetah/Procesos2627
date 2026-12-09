@@ -1,7 +1,7 @@
 // Conecta la vista del ranking (vistaRanking.js) con el cliente de API (api.js).
-import { ranking, rankingClubes, comunidades } from "./api.js";
+import { ranking, rankingClubes, ligaClubes, comunidades } from "./api.js";
 import { indiceTrasTecla } from "./navegacionPestanas.js";
-import { mostrarRanking, mostrarAvisoRanking } from "./vistaRanking.js";
+import { mostrarRanking, mostrarAvisoRanking, mostrarLiga } from "./vistaRanking.js";
 
 let pagina = 1;
 const deporte = () => document.getElementById("ranking-deporte").value;
@@ -37,6 +37,8 @@ async function cargar() {
     const sexo = document.getElementById("ranking-sexo").value;
     const datos = vista() === "clubes" ? await rankingClubes(deporte(), sexo, pagina) : await ranking(deporte(), sexo, pagina, document.getElementById("ranking-comunidad").value);
     mostrarRanking(datos, vista());
+    // La liga se muestra solo en la vista de clubes, junto al ranking por calidad. Si falla, no tapa el ranking.
+    mostrarLiga(vista() === "clubes" ? await ligaClubes(deporte()).catch(() => ({ filas: [] })) : { filas: [] });
   } catch (error) {
     mostrarAvisoRanking(error.message || "No se pudo cargar el ranking.");
   }

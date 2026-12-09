@@ -30,7 +30,7 @@ const manejar = (fn) => async (req, res, next) => {
   }
 };
 
-export function crearRutasApi({ usuarios, importacion, sanciones, consulta, ranking, prediccion, convocatorias, preparacion, perfil, directores, sesiones, secreto, produccion = false }) {
+export function crearRutasApi({ usuarios, importacion, sanciones, consulta, ranking, liga, prediccion, convocatorias, preparacion, perfil, directores, sesiones, secreto, produccion = false }) {
   const router = Router();
   const opcionesCookie = { maxAgeSegundos: Math.floor(sesiones.duracionMs / 1000), seguro: produccion };
 
@@ -227,6 +227,14 @@ export function crearRutasApi({ usuarios, importacion, sanciones, consulta, rank
   router.get("/ranking/:deporte/clubes", manejar(async (req, res) => {
     const { pagina, tamano, sexo, mejores, minAtletas } = req.query;
     res.status(200).json(await ranking.rankingClubes(req.params.deporte, { pagina, tamano, sexo, mejores, minAtletas }));
+  }));
+  // Clasificación por equipos de la liga junto al ranking por calidad (pública) y su importación (solo admin).
+  // El cuerpo de la importación es JSON: { temporada, nombre, texto } con una línea "puesto;club;puntos" por equipo.
+  router.get("/ranking/:deporte/liga", manejar(async (req, res) => {
+    res.status(200).json(await liga.comparativa(req.params.deporte, { temporada: req.query.temporada }));
+  }));
+  router.post("/ranking/:deporte/liga", exigirSesion, manejar(async (req, res) => {
+    res.status(200).json(await liga.importar(req.usuarioId, req.params.deporte, req.body ?? {}));
   }));
   // Predicción de una carrera a partir del Elo (pública). base = prueba anterior cuyos participantes forman la
   // lista de salida; convocatoria = carrera futura con lista de salida oficial; retrospectiva=true usa el Elo de antes de esa prueba y añade el resultado real.

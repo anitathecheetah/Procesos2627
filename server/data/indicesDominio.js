@@ -13,6 +13,7 @@ export const UNICOS_DOMINIO = {
   inscripciones: [["convocatoriaId", "usuarioId"]],
   salida: [["convocatoriaId", "atletaId"]], // lista de salida oficial de cada carrera
   perfiles: [["usuarioId"]], // perfil y material de cada usuario (privado)
+  ligas: [["deporte", "temporada"]], // clasificación por equipos de la liga de cada deporte y temporada (PBI-20.3)
   solicitudesClub: [], // solicitudes para ser director de un club (PBI-55)
 };
 
@@ -30,6 +31,7 @@ export const INDICES_DOMINIO = Object.fromEntries(
     inscripciones: [{ campos: ["usuarioId"] }],
     salida: [],
     perfiles: [],
+    ligas: [],
     solicitudesClub: [{ campos: ["usuarioId"] }, { campos: ["estado"] }],
   }).map(([nombre, extra]) => [
     nombre,

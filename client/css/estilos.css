@@ -312,3 +312,7 @@ a.enlace-atleta:focus-visible { outline: 2px solid var(--acento); outline-offset
 .clubes-analisis details { border: 1px solid var(--borde); border-radius: 8px; margin: 0 0 8px; padding: 8px 12px; }
 .clubes-analisis summary { cursor: pointer; }
 .clubes-analisis .mejor-club { color: var(--acento); font-weight: 600; }
+
+/* Formulario de la liga: el cuadro de texto ocupa todo el ancho */
+.filtros label.ancho { flex: 1 1 100%; }
+.filtros label.ancho textarea { width: 100%; font-family: inherit; }
