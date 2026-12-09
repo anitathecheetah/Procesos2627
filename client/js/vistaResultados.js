@@ -11,6 +11,7 @@ import { migasDeCarreras } from "./migas.js";
 import { panelGraficoCarrera, panelGraficoPosiciones } from "./vistaGraficoCarrera.js";
 import { panelResumen, panelSplits, panelPrediccion, crearAjusteDistancias } from "./vistaCarrera.js";
 import { resumenCarrera } from "./segmentos.js";
+import { crearComparador } from "./vistaComparar.js";
 import { panelClubes } from "./vistaClubes.js";
 import { VACIOS } from "./vacios.js";
 import { el, enlace, estadoVacio, tabla, formatearTiempo, formatearFecha } from "./dom.js";
@@ -36,13 +37,19 @@ const textoSancion = (s) =>
   s.pares.map((p) => `${SANCIONES[p.accion] ?? p.accion} (${SANCIONES[p.infraccion] ?? p.infraccion})`).join("; ") +
   (s.observaciones ? ` — ${s.observaciones}` : "");
 
+// Estado vacío de los filtros: el mensaje y, si se puede, un botón que los quita todos.
+function sinCoincidencias(alQuitarFiltros) {
+  const caja = el("li", undefined, { className: "estado-vacio" });
+  caja.append(el("span", "Ninguna carrera coincide con los filtros.", { className: "vacio" }));
+  if (alQuitarFiltros) caja.append(enlace("Quitar los filtros", alQuitarFiltros));
+  return caja;
+}
+
 // Tarjetas de las carreras. «filtradas» indica que hay filtros puestos: si no sale ninguna, el motivo es otro.
-export function mostrarPruebas(pruebas, alElegir, { filtradas = false } = {}) {
+export function mostrarPruebas(pruebas, alElegir, { filtradas = false, alQuitarFiltros = null } = {}) {
   const lista = document.getElementById("lista-pruebas");
   if (!pruebas.length) {
-    lista.replaceChildren(filtradas
-      ? el("li", "Ninguna carrera coincide con los filtros.", { className: "vacio" })
-      : estadoVacio(VACIOS.pruebas, "li"));
+    lista.replaceChildren(filtradas ? sinCoincidencias(alQuitarFiltros) : estadoVacio(VACIOS.pruebas, "li"));
     return;
   }
   lista.replaceChildren(...pruebas.map((p) => {
@@ -124,6 +131,12 @@ export function mostrarDetallePrueba({ prueba, clasificacion, mejoresSegmentos }
   filtros.append(campo("Atleta", "atleta", "Nombre o apellidos"), campo("Club", "club", "Nombre del club"), ...(comunidades.length ? [filtroComunidad] : []), ordenar);
   filtros.addEventListener("submit", (e) => e.preventDefault());
 
+  // Añade al atleta a la comparación y abre esa pestaña.
+  const botonComparar = (atleta) => {
+    const b = enlace("Comparar", () => { comparador.anadir(atleta.id); pestanas.abrir("comparar"); });
+    b.setAttribute("aria-label", `Comparar a ${atleta.nombre} con otros atletas`);
+    return b;
+  };
   const pintar = () => {
     const f = Object.fromEntries(new FormData(filtros));
     const visibles = filtrarClasificacion(clasificacion, f);
@@ -145,17 +158,19 @@ export function mostrarDetallePrueba({ prueba, clasificacion, mejoresSegmentos }
         ...tiempos,
         celdaElo(fila.elo),
         extras.join(" · "),
+        fila.estado === "finalizado" ? botonComparar(fila.atleta) : "",
       ];
     });
     contenedor.replaceChildren(
       el("p", `${visibles.length} de ${clasificacion.length} resultados`, { className: "suave" }),
-      tabla(["Pos.", "Atleta", "Club", "Licencia", "Dorsal", "Tiempo", ...nombres, "Elo", "Notas"], filas),
+      tabla(["Pos.", "Atleta", "Club", "Licencia", "Dorsal", "Tiempo", ...nombres, "Elo", "Notas", "Comparar"], filas),
     );
   };
   filtros.addEventListener("input", pintar);
 
   const datos = { prueba, clasificacion };
   let pestanas;
+  const comparador = crearComparador(datos);
   const ajuste = crearAjusteDistancias(prueba, resumenCarrera(clasificacion).medias, () => pestanas?.refrescar());
   const opciones = { alElegirAtleta, metros: ajuste.metros };
   const clasificacionNodos = () => [
@@ -180,6 +195,7 @@ export function mostrarDetallePrueba({ prueba, clasificacion, mejoresSegmentos }
       { id: "splits", titulo: "Splits", contenido: () => panelSplits(datos, opciones) },
       { id: "carrera", titulo: "Carrera", contenido: () => panelGraficoCarrera(datos) },
       { id: "posiciones", titulo: "Posiciones", contenido: () => panelGraficoPosiciones(datos) },
+      { id: "comparar", titulo: "Comparar", contenido: comparador.nodos },
       { id: "clasificacion", titulo: "Clasificación", contenido: clasificacionNodos },
       { id: "clubes", titulo: "Clubes", contenido: () => panelClubes(datos) },
       { id: "prediccion", titulo: "Predicción", contenido: () => panelPrediccion(prueba, alPredecir) },

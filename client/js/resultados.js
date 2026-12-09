@@ -53,10 +53,15 @@ function aplicarFiltros(filtros) {
   if (selectorComunidad.value !== filtros.comunidad) pintarComunidades(filtros.comunidad);
   selectorTexto.value = filtros.texto;
   if (selectorAnio.value !== filtros.anio) pintarAnios(filtros.anio);
-  mostrarPruebas(filtrarCarreras(todas, filtros), abrirPrueba, { filtradas: Boolean(filtros.deporte || filtros.anio || filtros.comunidad || filtros.texto) });
+  mostrarPruebas(filtrarCarreras(todas, filtros), abrirPrueba, { filtradas: Boolean(filtros.deporte || filtros.anio || filtros.comunidad || filtros.texto), alQuitarFiltros: quitarFiltros });
 }
 
 const filtrosElegidos = () => ({ deporte: selectorDeporte.value, anio: selectorAnio.value, comunidad: selectorComunidad.value, texto: selectorTexto.value });
+
+function quitarFiltros() {
+  history.replaceState(null, "", hashDeCarreras({ deporte: "", anio: "", comunidad: "", texto: "" }));
+  aplicarFiltros({ deporte: "", anio: "", comunidad: "", texto: "" });
+}
 
 function alCambiarFiltro() {
   const filtros = filtrosElegidos();
