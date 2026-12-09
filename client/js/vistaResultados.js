@@ -11,6 +11,7 @@ import { migasDeCarreras } from "./migas.js";
 import { panelGraficoCarrera, panelGraficoPosiciones } from "./vistaGraficoCarrera.js";
 import { panelResumen, panelSplits, panelPrediccion, crearAjusteDistancias } from "./vistaCarrera.js";
 import { resumenCarrera } from "./segmentos.js";
+import { panelClubes } from "./vistaClubes.js";
 import { VACIOS } from "./vacios.js";
 import { el, enlace, estadoVacio, tabla, formatearTiempo, formatearFecha } from "./dom.js";
 import { clubConColor, comunidadConBandera } from "./insignias.js";
@@ -180,6 +181,7 @@ export function mostrarDetallePrueba({ prueba, clasificacion, mejoresSegmentos }
       { id: "carrera", titulo: "Carrera", contenido: () => panelGraficoCarrera(datos) },
       { id: "posiciones", titulo: "Posiciones", contenido: () => panelGraficoPosiciones(datos) },
       { id: "clasificacion", titulo: "Clasificación", contenido: clasificacionNodos },
+      { id: "clubes", titulo: "Clubes", contenido: () => panelClubes(datos) },
       { id: "prediccion", titulo: "Predicción", contenido: () => panelPrediccion(prueba, alPredecir) },
     ])),
   ]);
