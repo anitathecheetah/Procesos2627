@@ -35,13 +35,19 @@ const textoSancion = (s) =>
   s.pares.map((p) => `${SANCIONES[p.accion] ?? p.accion} (${SANCIONES[p.infraccion] ?? p.infraccion})`).join("; ") +
   (s.observaciones ? ` — ${s.observaciones}` : "");
 
+// Estado vacío de los filtros: el mensaje y, si se puede, un botón que los quita todos.
+function sinCoincidencias(alQuitarFiltros) {
+  const caja = el("li", undefined, { className: "estado-vacio" });
+  caja.append(el("span", "Ninguna carrera coincide con los filtros.", { className: "vacio" }));
+  if (alQuitarFiltros) caja.append(enlace("Quitar los filtros", alQuitarFiltros));
+  return caja;
+}
+
 // Tarjetas de las carreras. «filtradas» indica que hay filtros puestos: si no sale ninguna, el motivo es otro.
-export function mostrarPruebas(pruebas, alElegir, { filtradas = false } = {}) {
+export function mostrarPruebas(pruebas, alElegir, { filtradas = false, alQuitarFiltros = null } = {}) {
   const lista = document.getElementById("lista-pruebas");
   if (!pruebas.length) {
-    lista.replaceChildren(filtradas
-      ? el("li", "Ninguna carrera coincide con los filtros.", { className: "vacio" })
-      : estadoVacio(VACIOS.pruebas, "li"));
+    lista.replaceChildren(filtradas ? sinCoincidencias(alQuitarFiltros) : estadoVacio(VACIOS.pruebas, "li"));
     return;
   }
   lista.replaceChildren(...pruebas.map((p) => {

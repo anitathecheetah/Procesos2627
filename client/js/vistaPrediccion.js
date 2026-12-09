@@ -1,6 +1,7 @@
 // Presentación de la predicción: solo construye el DOM. No hace peticiones (eso es api.js).
-import { el, tabla, formatearFecha, enlaceAtleta } from "./dom.js";
+import { el, estadoVacio, tabla, formatearFecha, enlaceAtleta } from "./dom.js";
 import { porcentaje, textoRango, textoDiferencia, anchoBarra } from "./formatoPrediccion.js";
+import { VACIOS } from "./vacios.js";
 import { pruebaEncajaConSexo } from "./categorias.js";
 
 const normalizar = (t) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -61,6 +62,7 @@ function celdaProbabilidad(probabilidad, clase) {
 
 // Nodos con el resumen y la tabla de una predicción (se usa en la tarjeta de predicción y en la página de cada prueba).
 export function construirPrediccion(datos) {
+  if (!datos.filas.length) return [estadoVacio(VACIOS.prediccion)];
   const retro = datos.retrospectiva;
   const cabeceras = ["#", "Atleta", "Club", "Elo", "Posición media", "Victoria", "Podio", "Top 10", "Rango (80 %)", ...(retro ? ["Real", "Dif."] : [])];
   const filas = datos.filas.map((f) => [
