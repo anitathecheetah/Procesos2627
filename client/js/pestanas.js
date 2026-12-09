@@ -40,6 +40,8 @@ export function crearPestanas(pestanas, { inicial = 0 } = {}) {
   lista.append(...botones);
   raiz.append(lista, panel);
   // Vuelve a construir la pestaña abierta (y descarta las demás): para cuando cambian los datos de los que dependen.
+  // Abre la pestaña con ese id (para saltar a ella desde otra parte de la página).
+  raiz.abrir = (id) => { const i = pestanas.findIndex((p) => p.id === id); if (i >= 0) elegir(i); };
   raiz.refrescar = () => { contenidos.clear(); elegir(actual); };
   elegir(inicial);
   return raiz;
