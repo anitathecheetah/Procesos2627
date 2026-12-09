@@ -12,6 +12,7 @@ import { crearColeccionMemoria } from "./data/coleccionMemoria.js";
 import { UNICOS_DOMINIO } from "./data/indicesDominio.js";
 import { crearServicioDominio } from "./logic/dominio.js";
 import { crearServicioRanking } from "./logic/ranking.js";
+import { crearServicioLiga } from "./logic/liga.js";
 import { crearServicioConsulta } from "./logic/consulta.js";
 import { crearServicioPrediccion } from "./logic/prediccion.js";
 import { crearServicioConvocatorias } from "./logic/convocatorias.js";
@@ -69,12 +70,15 @@ export function crearApp({
   const directores = crearServicioDirectores({ repos: dominioRepos, usuarios, dominio, log });
   const perfil = crearServicioPerfil({ repos: dominioRepos, clubConocido: directores.nombreOficial });
   const sanciones = crearServicioSanciones({ repos: dominioRepos, usuarios, log });
+  const ranking = crearServicioRanking({ repos: dominioRepos, usuarios, log });
+  const liga = crearServicioLiga({ repos: dominioRepos, usuarios, ranking, log });
   app.use("/api", crearRutasApi({
     usuarios,
     importacion,
     sanciones,
     consulta: crearServicioConsulta({ repos: dominioRepos }),
-    ranking: crearServicioRanking({ repos: dominioRepos, usuarios, log }),
+    ranking,
+    liga,
     prediccion: crearServicioPrediccion({ repos: dominioRepos }),
     convocatorias: crearServicioConvocatorias({ repos: dominioRepos, usuarios, perfil, dominio, log }),
     preparacion: crearServicioPreparacion({ repos: dominioRepos, meteo }),

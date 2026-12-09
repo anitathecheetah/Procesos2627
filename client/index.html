@@ -171,6 +171,20 @@
         </form>
         <p id="aviso-recalcular" class="mensaje" role="status"></p>
       </section>
+      <section class="tarjeta">
+        <h3>Importar la clasificación por equipos de una liga</h3>
+        <p class="suave">Una línea por club: <code>puesto;club;puntos</code> (los puntos son opcionales: sin ellos puntúa tantos como equipos superados + 1). Si ya había una liga de esa temporada, se sustituye.</p>
+        <form id="form-liga" class="filtros" novalidate>
+          <label>Deporte
+            <select name="deporte"><option value="duatlon">Duatlón</option><option value="triatlon">Triatlón</option></select>
+          </label>
+          <label>Temporada <input name="temporada" inputmode="numeric" maxlength="4" size="5" placeholder="2026"></label>
+          <label>Nombre de la liga <input name="nombre" maxlength="100" placeholder="Liga Nacional"></label>
+          <label class="ancho">Clasificación <textarea name="texto" rows="6" placeholder="1;Club Uno;100&#10;2;Club Dos;85"></textarea></label>
+          <button type="submit">Importar liga</button>
+        </form>
+        <p id="aviso-liga" class="mensaje" role="status"></p>
+      </section>
     </div>
     </div>
 
@@ -250,6 +264,16 @@
         <button id="ranking-siguiente" type="button">Siguiente →</button>
       </div>
       </div>
+      <section id="ranking-liga" hidden>
+        <h3 id="ranking-liga-titulo"></h3>
+        <p class="suave pequeno">Clasificación por equipos de la liga junto al puesto del club en el ranking por calidad (media del Elo de sus mejores atletas).</p>
+        <div class="tabla-desplazable">
+          <table id="tabla-liga">
+            <thead><tr><th>Liga</th><th>Club</th><th>Puntos</th><th>Calidad</th><th>Elo medio</th><th>Liga frente a calidad</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
       <p id="aviso-ranking" class="mensaje" role="status"></p>
     </section>
     </div>

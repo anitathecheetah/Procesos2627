@@ -1,8 +1,8 @@
 // Panel Admin (PBI-51): subpestañas con las herramientas de gestión. Conecta los formularios con el cliente de API.
 // Solo se ve con rol de administrador (rutas.js) y el servidor lo exige en cada operación.
-import { listarPruebas, importarClasificacion, cargarSanciones, recalcularRanking } from "./api.js";
+import { listarPruebas, importarClasificacion, cargarSanciones, recalcularRanking, importarLiga } from "./api.js";
 import { indiceTrasTecla } from "./navegacionPestanas.js";
-import { problemaImportacion, consultaImportacion, resumenImportacion, resumenSanciones, resumenRecalculo } from "./datosAdmin.js";
+import { problemaImportacion, consultaImportacion, resumenImportacion, resumenSanciones, resumenRecalculo, resumenLiga } from "./datosAdmin.js";
 import { el, formatearFecha } from "./dom.js";
 
 const pestanas = [...document.querySelectorAll("#admin-pestanas [role=tab]")];
@@ -86,6 +86,11 @@ document.getElementById("form-sanciones").addEventListener("submit", (evento) =>
 document.getElementById("form-recalcular").addEventListener("submit", (evento) => {
   const formulario = evento.currentTarget;
   enviar(evento, "aviso-recalcular", async () => resumenRecalculo(await recalcularRanking(formulario.elements.deporte.value)));
+});
+
+document.getElementById("form-liga").addEventListener("submit", (evento) => {
+  const f = evento.currentTarget.elements;
+  enviar(evento, "aviso-liga", async () => resumenLiga(await importarLiga(f.deporte.value, { temporada: f.temporada.value.trim(), nombre: f.nombre.value, texto: f.texto.value })));
 });
 
 async function cargarPruebasParaSanciones() {
