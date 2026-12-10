@@ -16,7 +16,7 @@ async function arrancar() {
   const json = (metodo, ruta, cuerpo, cookie) =>
     fetch(url + ruta, { method: metodo, headers: { "Content-Type": "application/json", ...(cookie ? { Cookie: cookie } : {}) }, body: JSON.stringify(cuerpo) });
   const entrar = async (password) => json("POST", "/api/sesion", { email: "ana@correo.es", password });
-  return { json, entrar, cerrar: () => { servidor.close(); servidor.closeAllConnections(); } };
+  return { json, entrar, url, cerrar: () => { servidor.close(); servidor.closeAllConnections(); } };
 }
 
 test("cambia la contraseña (204) y el login cambia con ella", async () => {
@@ -55,5 +55,28 @@ test("ERROR: contraseña actual incorrecta o nueva débil responden 400 {error, 
       assert.ok(datos.error);
     }
     assert.equal((await entrar("ClaveActual1")).status, 200); // no cambió nada
+  } finally { cerrar(); }
+});
+
+test("cambiar la contraseña cierra las otras sesiones de la cuenta y mantiene la actual", async () => {
+  const { json, entrar, url, cerrar } = await arrancar();
+  try {
+    const cookiePrimera = (await entrar("ClaveActual1")).headers.getSetCookie()[0].split(";")[0];
+    const cookieSegunda = (await entrar("ClaveActual1")).headers.getSetCookie()[0].split(";")[0];
+    const estado = (cookie) => fetch(`${url}/api/sesion`, { headers: { Cookie: cookie } }).then((r) => r.status);
+    assert.equal(await estado(cookieSegunda), 200);
+    assert.equal((await json("PUT", "/api/usuarios/yo/password", { actual: "ClaveActual1", nueva: "ClaveNuevaLarga9" }, cookiePrimera)).status, 204);
+    assert.equal(await estado(cookieSegunda), 401, "la otra sesión ya no vale");
+    assert.equal(await estado(cookiePrimera), 200, "la sesión desde la que se cambia sigue abierta");
+  } finally { cerrar(); }
+});
+
+test("ERROR: si el cambio se rechaza, las otras sesiones siguen abiertas", async () => {
+  const { json, entrar, url, cerrar } = await arrancar();
+  try {
+    const cookiePrimera = (await entrar("ClaveActual1")).headers.getSetCookie()[0].split(";")[0];
+    const cookieSegunda = (await entrar("ClaveActual1")).headers.getSetCookie()[0].split(";")[0];
+    assert.equal((await json("PUT", "/api/usuarios/yo/password", { actual: "incorrecta", nueva: "ClaveNuevaLarga9" }, cookiePrimera)).status, 400);
+    assert.equal((await fetch(`${url}/api/sesion`, { headers: { Cookie: cookieSegunda } })).status, 200);
   } finally { cerrar(); }
 });

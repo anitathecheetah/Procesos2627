@@ -143,6 +143,7 @@ export function crearServicioUsuarios(repositorio, { cifrador, notificar = () =>
       const { tokenRecuperacion: _usado, caducaRecuperacion: _caduca, ...resto } = usuario;
       await repositorio.actualizar({ ...resto, hash: await cifrador.cifrar(nueva) });
       log.info("Contraseña restablecida", { id: usuario.id });
+      return { id: usuario.id };
     },
 
     // Datos del usuario identificado (para "quién soy" en la sesión).
