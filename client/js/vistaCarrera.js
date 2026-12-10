@@ -2,7 +2,8 @@
 // Los cálculos están en segmentos.js; las peticiones, en resultados.js (llegan como funciones).
 import { NOMBRES_PARCIALES } from "./parciales.js";
 import { SEGMENTOS, construirSplits, ordenarSplits, mejoresDelSegmento, resumenCarrera, csvSplits } from "./segmentos.js";
-import { el, enlace, formatearTiempo, formatearTiempoCorto } from "./dom.js";
+import { VACIOS } from "./vacios.js";
+import { el, enlace, estadoVacio, formatearTiempo, formatearTiempoCorto } from "./dom.js";
 import { construirPrediccion } from "./vistaPrediccion.js";
 import { DISTANCIAS, DISTANCIA_POR_DEFECTO, PERSONALIZADA, distanciasDe, textoRitmo, ritmosRealistas, sugerirDistancias } from "./ritmos.js";
 
@@ -119,7 +120,7 @@ export function panelResumen({ prueba, clasificacion }, { alElegirAtleta, metros
     el("h4", "Resumen de la carrera"),
     cifras,
     el("h4", "Podio"),
-    r.podio.length ? podio : el("p", "Todavía no hay finalistas.", { className: "vacio" }),
+    r.podio.length ? podio : estadoVacio(VACIOS.finalistas),
     el("h4", "Los 3 mejores de cada segmento"),
     el("p", "Solo cuentan los finalistas con los 5 parciales completos.", { className: "suave" }),
     mejores,
@@ -203,7 +204,7 @@ export function panelSplits({ prueba, clasificacion }, { alElegirAtleta, metros 
     el("h4", "Splits"),
     el("p", "Tiempo de cada atleta en cada segmento y su puesto en él (número pequeño). En verde, el mejor tiempo. «Ritmo» muestra min/100 m en natación, km/h en bici y min/km en carrera (según las distancias elegidas). Pulsa una cabecera para ordenar.", { className: "suave" }),
     barra,
-    filas.length ? contenedor : el("p", "Todavía no hay finalistas.", { className: "vacio" }),
+    filas.length ? contenedor : estadoVacio(VACIOS.finalistas),
   ];
 }
 

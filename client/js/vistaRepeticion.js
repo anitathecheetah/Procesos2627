@@ -5,7 +5,8 @@ import { NOMBRES_PARCIALES } from "./parciales.js";
 import { SEGMENTOS } from "./segmentos.js";
 import { fotogramas, describirFotograma, siguienteFotograma, msEntreFotogramas, VELOCIDADES } from "./repeticion.js";
 import { hashDeFicha } from "./datosCuenta.js";
-import { el, formatearTiempoCorto } from "./dom.js";
+import { el, estadoVacio, formatearTiempoCorto } from "./dom.js";
+import { VACIOS } from "./vacios.js";
 
 const FILAS_VISIBLES = 20;
 
@@ -13,7 +14,7 @@ export function panelRepeticion({ prueba, clasificacion }) {
   const titulo = el("h4", "Repetición de la carrera");
   const explicacion = el("p", "Revive la carrera segmento a segmento: el orden de los atletas tras cada uno. Quien abandona desaparece en el segmento en el que deja de tener parciales. Solo salen los finalistas con los cinco parciales y quienes abandonaron con algún parcial.", { className: "suave" });
   const marcas = fotogramas(clasificacion);
-  if (marcas[0].orden.length < 2) return [titulo, explicacion, el("p", "Hacen falta al menos dos atletas con parciales para reproducir la carrera.", { className: "vacio" })];
+  if (marcas[0].orden.length < 2) return [titulo, explicacion, estadoVacio(VACIOS.parciales)];
 
   const nombres = NOMBRES_PARCIALES[prueba.deporte] ?? Array.from({ length: SEGMENTOS }, (_, i) => `Segmento ${i + 1}`);
   const etiquetaMarca = (i) => (i === 0 ? "Salida" : `Tras ${nombres[i - 1]}`);
