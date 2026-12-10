@@ -209,3 +209,33 @@ test("la ficha del atleta guarda su Elo por prueba y encadena antes y después",
   assert.equal(uno.despues, dos.antes, "el Elo de después de una prueba es el de antes de la siguiente");
   assert.equal(ficha.elo[0].rating, dos.despues);
 });
+
+test("provisional: quien lleva menos de 5 pruebas en el deporte sale marcado y deja de serlo a la quinta", async () => {
+  const { importar, ranking } = preparar();
+  const fechas = ["2026-01-10", "2026-02-10", "2026-03-10", "2026-04-10", "2026-05-10"];
+  for (const [i, fecha] of fechas.entries()) await importar(String(i + 1), fecha, [A(1, 1), B(2, 2), C(3, 3)]);
+  await ranking.recalcular("a", "duatlon");
+  let r = await ranking.ranking("duatlon");
+  assert.ok(r.filas.every((f) => f.pruebas === 5 && f.provisional === false));
+  await importar("0", "2026-01-01", [A(1, 1), B(2, 2)]); // una prueba anterior solo para Ana y Beto: ahora llevan 6
+  await ranking.recalcular("a", "duatlon");
+  r = await ranking.ranking("duatlon");
+  assert.equal(r.filas.find((f) => f.atleta.nombre === "Carla Sanz").provisional, false);
+  assert.equal(r.filas.find((f) => f.atleta.nombre === "Ana López").pruebas, 6);
+  const unaSola = preparar();
+  await unaSola.importar("1", "2026-02-01", [A(1, 1), B(2, 2), C(3, 3)]);
+  await unaSola.ranking.recalcular("a", "duatlon");
+  assert.ok((await unaSola.ranking.ranking("duatlon")).filas.every((f) => f.provisional === true));
+});
+
+test("provisional: un atleta nuevo sube más rápido que con K fijo y el veterano pierde menos contra él", async () => {
+  // Beto y Carla con muchas pruebas juntos; luego aparece Ana (provisional) y gana.
+  const { importar, ranking } = preparar();
+  for (let i = 0; i < 6; i++) await importar(`v${i}`, `2026-0${i + 1}-01`, [B(1, 1), C(2, 2)]);
+  await importar("n", "2026-08-01", [A(1, 1), B(2, 2), C(3, 3)]);
+  await ranking.recalcular("a", "duatlon");
+  const h = (await ranking.ranking("duatlon")).filas;
+  const cambio = (n) => h.find((f) => f.atleta.nombre === n).ultimoCambio;
+  assert.ok(cambio("Ana López") > 16, "el provisional gana más de lo que ganaría con K fijo en una carrera de 3");
+  assert.ok(cambio("Beto Ruiz") > -16 && cambio("Carla Sanz") > -16, "los veteranos pierden menos que con K fijo");
+});

@@ -4,7 +4,7 @@ import { conColores } from "./coloresClubes.js";
 import { randomUUID } from "node:crypto";
 import { ErrorLogica } from "./errores.js";
 import { DEPORTES, COMUNIDADES, cuentaParaElo, nombreComunidad } from "./catalogos.js";
-import { RATING_INICIAL, actualizarCarrera } from "./elo.js";
+import { RATING_INICIAL, K, K_PROVISIONAL, PESO_RIVAL_PROVISIONAL, PRUEBAS_PROVISIONAL, actualizarCarrera } from "./elo.js";
 
 const TAMANO_MAXIMO = 100;
 const MEJORES_POR_DEFECTO = 5; // cuántos atletas de un club cuentan para su nota
@@ -42,9 +42,13 @@ export function crearServicioRanking({ repos, usuarios, log = { info() {} } }) {
         const participantes = (await repos.resultados.listar({ pruebaId: prueba.id }))
           .filter((r) => cuentaParaElo(r.estado) && Number.isInteger(r.posicion))
           .sort((a, b) => a.posicion - b.posicion || a.atletaId.localeCompare(b.atletaId));
+        // Provisional = menos de PRUEBAS_PROVISIONAL pruebas puntuadas en este deporte ANTES de esta carrera
+        // (las pruebas se procesan por fecha, así que no depende del orden de importación).
+        const provisional = (id) => (actual.get(id)?.pruebas ?? 0) < PRUEBAS_PROVISIONAL;
         const cambios = actualizarCarrera(
           new Map([...actual].map(([id, v]) => [id, v.rating])),
           participantes.map((r) => ({ atletaId: r.atletaId, posicion: r.posicion })),
+          { kDe: (id) => (provisional(id) ? K_PROVISIONAL : K), pesoRival: (id) => (provisional(id) ? PESO_RIVAL_PROVISIONAL : 1) },
         );
         if (!cambios.size) continue; // menos de 2 que puntúen: la prueba no mueve a nadie
         pruebasCalculadas++;
@@ -102,6 +106,7 @@ export function crearServicioRanking({ repos, usuarios, log = { info() {} } }) {
           comunidad: nombreComunidad(r.federacion),
           rating: Math.round(r.rating),
           pruebas: r.pruebas,
+          provisional: r.pruebas < PRUEBAS_PROVISIONAL, // su Elo aún se mueve rápido: pocas pruebas en este deporte
           // Cambio de Elo en su última prueba (null si no hay historial).
           ultimoCambio: ultimo ? Math.round(ultimo.ratingDespues) - Math.round(ultimo.ratingAntes) : null,
         };
