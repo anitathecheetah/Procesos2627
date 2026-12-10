@@ -28,12 +28,16 @@ Qué se ha comprobado y qué hace la web para usarse con teclado, con lector de 
 | Ancho | Qué cambia |
 |---|---|
 | Menos de 48 rem | La barra lateral se oculta y se abre con ☰ (se cierra con Escape). |
-| Menos de 40 rem | En la repetición se oculta la columna del club; las barras de herramientas pasan a varias líneas. |
+| Menos de 40 rem | En la repetición se oculta la columna del club; las barras de herramientas pasan a varias líneas. Los nombres largos se recortan con «…» para que cada atleta ocupe una sola fila. |
 | Menos de 30 rem | Los formularios pasan a una columna y los buscadores se apilan. |
 | Pantalla táctil | Botones, selectores y campos miden al menos 2,75 rem de alto. |
 
 Las tablas se desplazan dentro de su caja (`.tabla-desplazable`) en lugar de ensanchar la página, y los gráficos SVG escalan con su `viewBox`.
 
+## Qué se ha comprobado en pantalla
+
+Con el navegador emulando 375 px (móvil) y 768 px (tableta) se han recorrido Inicio, Carreras, Rankings, Predicción, Próximas carreras, Iniciar sesión y las nueve pestañas de una prueba. En móvil no hay desbordamiento horizontal en ninguna. En tableta, los controles de la repetición de la carrera ensanchaban la página unos píxeles y en móvil los nombres largos de la repetición se partían en dos líneas y se pisaban: ambas cosas están corregidas.
+
 ## Qué falta
 
-No se ha pasado una herramienta automática (Lighthouse, axe) ni se ha probado con un lector de pantalla real: esta revisión se ha hecho leyendo el HTML, el CSS y los componentes. Es lo siguiente que conviene hacer.
+No se ha pasado una herramienta automática (Lighthouse, axe) ni se ha probado con un lector de pantalla real, ni en un dispositivo físico (solo emulación del tamaño). Es lo siguiente que conviene hacer.

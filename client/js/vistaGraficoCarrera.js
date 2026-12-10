@@ -4,7 +4,7 @@ import { NOMBRES_PARCIALES } from "./parciales.js";
 import { SEGMENTOS, construirSplits } from "./segmentos.js";
 import {
   retrasosPorSegmento, posicionesPorSegmento, marcasDeRetraso, marcasDePosicion, marcasEnRango, estaResaltada, clubesDe, comunidadesDe,
-  tonoDeSerie, tipoDeSegmento, separarEtiquetas, PASOS_TIEMPO, PASOS_PUESTO,
+  tonoDeSerie, tipoDeSegmento, separarEtiquetas, etiquetaSerie, PASOS_TIEMPO, PASOS_PUESTO,
 } from "./graficoCarrera.js";
 import { banderaSvg } from "./insignias.js";
 import { hashDeFicha } from "./datosCuenta.js";
@@ -176,7 +176,7 @@ function panelGrafico(tipo, { prueba, clasificacion }) {
     pintar();
   }
 
-  const nombreCorto = (texto) => (texto.length > 18 ? `${texto.slice(0, 17)}…` : texto);
+  const nombreCorto = (texto) => (texto.length > 22 ? `${texto.slice(0, 21)}…` : texto);
 
   function pintar() {
     selectorAtleta.value = "";
@@ -200,7 +200,7 @@ function panelGrafico(tipo, { prueba, clasificacion }) {
       for (const p of puntosVisibles()) grupo.append(svg("circle", { cx: x(p), cy: y(v[p]), r: 3.5, class: "grafico-punto" }));
       // El nombre lleva al perfil del atleta; pulsarlo no cambia la selección del gráfico.
       const vinculo = svg("a", { href: hashDeFicha(s.id), class: "grafico-nombre-enlace" });
-      vinculo.append(svg("text", { x: ANCHO - DER + 8, y: alturas[n] + 4, class: "grafico-nombre" }, nombreCorto(s.nombre)));
+      vinculo.append(svg("text", { x: ANCHO - DER + 8, y: alturas[n] + 4, class: "grafico-nombre" }, nombreCorto(etiquetaSerie(s))));
       vinculo.addEventListener("click", (e) => e.stopPropagation());
       grupo.append(vinculo);
     });
@@ -208,9 +208,9 @@ function panelGrafico(tipo, { prueba, clasificacion }) {
 
     elegidos.replaceChildren(...seleccion.atletaIds.map((id) => {
       const k = series.findIndex((s) => s.id === id);
-      const quitarAtleta = el("button", "×", { type: "button", "aria-label": `Quitar a ${series[k].nombre}` });
+      const quitarAtleta = el("button", "×", { type: "button", "aria-label": `Quitar a ${etiquetaSerie(series[k])}` });
       quitarAtleta.addEventListener("click", () => alternarAtleta(id));
-      const chip = el("li", `${nombreCorto(series[k].nombre)} `, { className: "grafico-chip" });
+      const chip = el("li", `${nombreCorto(etiquetaSerie(series[k]))} `, { className: "grafico-chip" });
       chip.style.setProperty("--tono", tonoDeSerie(k));
       chip.append(quitarAtleta);
       return chip;
@@ -219,8 +219,8 @@ function panelGrafico(tipo, { prueba, clasificacion }) {
     if (!activas.length) lectura.textContent = "Nada resaltado. Pulsa una línea, una bandera o busca por nombre.";
     else if (activas.length === 1) {
       const s = series[activas[0]];
-      lectura.textContent = `${s.nombre}${s.club ? ` (${s.club})` : ""}. ${g.lectura}: ${s.valores.map((v, i) => `${nombres[i]} ${g.etiquetaValor(v)}`).join(" · ")}.`;
-    } else lectura.textContent = `${activas.length} atletas resaltados: ${activas.map((k) => series[k].nombre).join(", ")}.`;
+      lectura.textContent = `${etiquetaSerie(s)}${s.club ? ` (${s.club})` : ""}. ${g.lectura}: ${s.valores.map((v, i) => `${nombres[i]} ${g.etiquetaValor(v)}`).join(" · ")}.`;
+    } else lectura.textContent = `${activas.length} atletas resaltados: ${activas.map((k) => etiquetaSerie(series[k])).join(", ")}.`;
   }
   selectorAtleta.addEventListener("change", () => { if (selectorAtleta.value && !seleccion.atletaIds.includes(selectorAtleta.value)) alternarAtleta(selectorAtleta.value); else pintar(); });
   selectorClub.addEventListener("change", () => {
