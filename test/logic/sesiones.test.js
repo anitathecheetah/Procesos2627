@@ -26,3 +26,19 @@ test("ERROR: una sesión caducada o desconocida no se resuelve", async () => {
   assert.equal(await sesiones.resolver("inventada"), null);
   assert.equal(await sesiones.resolver(undefined), null);
 });
+
+test("cerrarTodas cierra las sesiones de un usuario y respeta la indicada y las de otros", async () => {
+  const sesiones = crearServicioSesiones(crearRepositorioSesionesMemoria());
+  const a1 = await sesiones.iniciar("u1");
+  const a2 = await sesiones.iniciar("u1");
+  const a3 = await sesiones.iniciar("u1");
+  const b1 = await sesiones.iniciar("u2");
+  assert.equal(await sesiones.cerrarTodas("u1", { excepto: a2 }), 2);
+  assert.equal(await sesiones.resolver(a1), null);
+  assert.equal(await sesiones.resolver(a3), null);
+  assert.equal(await sesiones.resolver(a2), "u1");
+  assert.equal(await sesiones.resolver(b1), "u2");
+  assert.equal(await sesiones.cerrarTodas("u1"), 1);
+  assert.equal(await sesiones.resolver(a2), null);
+  assert.equal(await sesiones.cerrarTodas(undefined), 0);
+});

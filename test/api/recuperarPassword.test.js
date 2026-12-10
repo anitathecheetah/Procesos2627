@@ -25,7 +25,7 @@ async function arrancar() {
   const json = (ruta, cuerpo) => fetch(url + ruta, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
   const entrar = (password) => json("/api/sesion", { email: "ana@correo.es", password });
   const tokenDelCorreo = () => enviados.at(-1).text.match(/restablecer\/([0-9a-f]+)/)[1];
-  return { json, entrar, enviados, repositorio, tokenDelCorreo, cerrar: () => { servidor.close(); servidor.closeAllConnections(); } };
+  return { json, entrar, url, enviados, repositorio, tokenDelCorreo, cerrar: () => { servidor.close(); servidor.closeAllConnections(); } };
 }
 
 test("recuperación completa: correo con enlace, contraseña nueva y el token no sirve dos veces", async () => {
@@ -99,4 +99,16 @@ test("el enlace caduca a la hora", async () => {
 
 test("el enlace del correo lleva el token en la parte # de la dirección", () => {
   assert.equal(enlaceDeRecuperacion("https://app.ejemplo.es", "abc"), "https://app.ejemplo.es/#/acceso/restablecer/abc");
+});
+
+test("restablecer la contraseña cierra todas las sesiones abiertas de la cuenta", async () => {
+  const { json, entrar, url, tokenDelCorreo, cerrar } = await arrancar();
+  try {
+    const cookie = (await entrar("ClaveActual1")).headers.getSetCookie()[0].split(";")[0];
+    assert.equal((await fetch(`${url}/api/sesion`, { headers: { Cookie: cookie } })).status, 200);
+    await json("/api/usuarios/recuperar", { email: "ana@correo.es" });
+    assert.equal((await json("/api/usuarios/restablecer", { token: tokenDelCorreo(), nueva: "ClaveNuevaLarga9" })).status, 204);
+    assert.equal((await fetch(`${url}/api/sesion`, { headers: { Cookie: cookie } })).status, 401);
+    assert.equal((await entrar("ClaveNuevaLarga9")).status, 200, "con la contraseña nueva se entra con normalidad");
+  } finally { cerrar(); }
 });

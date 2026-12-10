@@ -50,5 +50,9 @@ export function crearRepositorioSesionesMongo(coleccion) {
     async eliminar(id) {
       await coleccion.deleteOne({ _id: id });
     },
+    async eliminarDeUsuario(usuarioId, excepto) {
+      const filtro = excepto ? { usuarioId, _id: { $ne: excepto } } : { usuarioId };
+      return (await coleccion.deleteMany(filtro)).deletedCount;
+    },
   };
 }

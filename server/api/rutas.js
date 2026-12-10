@@ -69,7 +69,8 @@ export function crearRutasApi({ usuarios, importacion, sanciones, consulta, rank
     res.status(204).end();
   }));
   router.post("/usuarios/restablecer", manejar(async (req, res) => {
-    await usuarios.restablecerPassword(req.body ?? {});
+    const { id } = await usuarios.restablecerPassword(req.body ?? {});
+    await sesiones.cerrarTodas(id); // las sesiones abiertas con la contraseña anterior dejan de valer
     res.status(204).end();
   }));
 
@@ -106,6 +107,7 @@ export function crearRutasApi({ usuarios, importacion, sanciones, consulta, rank
   // Cambiar la contraseña propia: { actual, nueva }. Exige sesión; "yo" es el usuario de la sesión.
   router.put("/usuarios/yo/password", exigirSesion, manejar(async (req, res) => {
     await usuarios.cambiarPassword(req.usuarioId, req.body ?? {});
+    await sesiones.cerrarTodas(req.usuarioId, { excepto: req.sesionId }); // las demás sesiones piden entrar otra vez; esta se mantiene
     res.status(204).end();
   }));
 

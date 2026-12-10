@@ -29,5 +29,11 @@ export function crearServicioSesiones(repositorio, { duracionMs = SIETE_DIAS_MS,
     async cerrar(id) {
       if (id) await repositorio.eliminar(id);
     },
+
+    // Cierra todas las sesiones de un usuario (p. ej. al cambiar o restablecer su contraseña), menos la indicada en `excepto`.
+    async cerrarTodas(usuarioId, { excepto } = {}) {
+      if (!usuarioId) return 0;
+      return repositorio.eliminarDeUsuario(usuarioId, excepto);
+    },
   };
 }
