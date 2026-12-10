@@ -45,6 +45,10 @@ test("retrospectiva=true añade el resultado real", async () => {
     assert.equal(cuerpo.retrospectiva, true);
     assert.deepEqual(cuerpo.filas.map((f) => f.posicionReal).sort(), [1, 2, 3]);
     assert.equal(typeof cuerpo.errorMedio, "number");
+    assert.ok(cuerpo.filas.every((f) => f.percentiles.p25 <= f.percentiles.p50 && f.percentiles.p50 <= f.percentiles.p75));
+    assert.ok(cuerpo.filas.every((f) => ["intermedio", "amplio", "fuera"].includes(f.acierto)));
+    assert.equal(cuerpo.aciertos.podio.de, 3);
+    assert.ok(Array.isArray(cuerpo.superaron));
   } finally { cerrar(); }
 });
 

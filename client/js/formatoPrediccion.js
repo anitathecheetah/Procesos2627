@@ -26,3 +26,29 @@ export function anchoBarra(probabilidad) {
   if (probabilidad >= 1) return 100;
   return Math.max(2, Math.round(probabilidad * 100));
 }
+
+// Texto de cada clase de acierto del puesto real respecto al rango previsto (se usa en el gráfico y en la leyenda).
+export const ETIQUETA_ACIERTO = {
+  intermedio: "dentro del rango intermedio (25–75 %)",
+  amplio: "dentro del rango amplio (10–90 %)",
+  fuera: "fuera del rango",
+};
+export const textoAcierto = (acierto) => ETIQUETA_ACIERTO[acierto] ?? "no terminó";
+
+// Posición horizontal (0–ancho) de un puesto 1..n en el gráfico de rangos. Con un solo puesto se centra.
+export function posicionX(puesto, n, ancho) {
+  if (n <= 1) return ancho / 2;
+  const fraccion = (Math.min(Math.max(puesto, 1), n) - 1) / (n - 1);
+  return Math.round(fraccion * ancho * 100) / 100;
+}
+
+// { ganador, podio: { aciertos, de }, top5, top10 } → líneas de texto del resumen de aciertos.
+export function textosAciertos(resumen) {
+  const lineas = [];
+  if (resumen.ganador !== null) lineas.push(`Ganador: ${resumen.ganador ? "acertado" : "no acertado"}`);
+  for (const [nombre, clave] of [["Podio", "podio"], ["Top 5", "top5"], ["Top 10", "top10"]]) {
+    const { aciertos, de } = resumen[clave];
+    lineas.push(`${nombre}: ${aciertos} de ${de}`);
+  }
+  return lineas;
+}

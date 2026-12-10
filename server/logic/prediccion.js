@@ -32,7 +32,7 @@ export function generador(semilla) {
 const redondear = (x, decimales = 3) => Math.round(x * 10 ** decimales) / 10 ** decimales;
 
 // participantes: [{ id, rating }]. Devuelve, por participante y en el mismo orden de entrada:
-// { id, posicionMedia, probVictoria, probPodio, probTop10, rango: [p10, p90] }.
+// { id, posicionMedia, probVictoria, probPodio, probTop10, rango: [p10, p90], percentiles: { p25, p50, p75 } }.
 export function simular(participantes, { simulaciones = SIMULACIONES_POR_DEFECTO, semilla = SEMILLA } = {}) {
   const n = participantes.length;
   if (n < 2) throw new ErrorLogica("DATOS_INVALIDOS", "Hacen falta al menos 2 atletas con ranking para predecir una carrera");
@@ -62,6 +62,7 @@ export function simular(participantes, { simulaciones = SIMULACIONES_POR_DEFECTO
       probPodio: redondear(acumulado(3)),
       probTop10: redondear(acumulado(10)),
       rango: [percentil(0.1), percentil(0.9)],
+      percentiles: { p25: percentil(0.25), p50: percentil(0.5), p75: percentil(0.75) },
     };
   });
 }
@@ -138,6 +139,7 @@ export function crearServicioPrediccion({ repos }) {
       }));
       filas.sort((a, b) => a.posicionMedia - b.posicionMedia || b.rating - a.rating || a.atleta.id.localeCompare(b.atleta.id));
       filas.forEach((f, i) => { f.posicionPrevista = i + 1; });
+      if (retro) for (const f of filas) f.acierto = clasificarAcierto(f);
 
       return {
         deporte,
@@ -145,7 +147,7 @@ export function crearServicioPrediccion({ repos }) {
         retrospectiva: retro,
         base: prueba ? { id: prueba.id, nombre: prueba.nombre, fecha: prueba.fecha } : null,
         ...(carrera ? { carrera: { id: carrera.id, nombre: carrera.nombre, fecha: carrera.fecha } } : {}),
-        ...(retro ? errorDePrediccion(filas) : {}),
+        ...(retro ? { ...errorDePrediccion(filas), aciertos: resumenAciertos(filas), superaron: superaronPrediccion(filas) } : {}),
         filas,
       };
     },
@@ -162,4 +164,38 @@ function errorDePrediccion(filas) {
   const reales = [...terminaron].sort((a, b) => a.posicionReal - b.posicionReal);
   const suma = terminaron.reduce((s, f) => s + Math.abs(previstas.indexOf(f) - reales.indexOf(f)), 0);
   return { errorMedio: redondear(suma / terminaron.length, 1) };
+}
+
+// Dónde cae el puesto real respecto al rango previsto de un atleta:
+//  "intermedio" (entre los percentiles 25 y 75), "amplio" (entre el 10 y el 90, pero fuera del intermedio),
+//  "fuera" (fuera del rango del 80 %) o null si no terminó.
+export function clasificarAcierto(fila) {
+  const real = fila.posicionReal;
+  if (!Number.isInteger(real)) return null;
+  if (real >= fila.percentiles.p25 && real <= fila.percentiles.p75) return "intermedio";
+  if (real >= fila.rango[0] && real <= fila.rango[1]) return "amplio";
+  return "fuera";
+}
+
+// Resumen de aciertos: si el ganador previsto fue el real y cuántos de los k primeros previstos
+// estuvieron de verdad entre los k primeros (podio = 3, top 5, top 10). Solo cuentan puestos reales de quien terminó.
+export function resumenAciertos(filas) {
+  const coinciden = (k) => filas.filter((f) => f.posicionPrevista <= k && Number.isInteger(f.posicionReal) && f.posicionReal <= k).length;
+  const hayGanadorReal = filas.some((f) => f.posicionReal === 1);
+  const ganadorPrevisto = filas.find((f) => f.posicionPrevista === 1);
+  return {
+    ganador: hayGanadorReal ? ganadorPrevisto?.posicionReal === 1 : null,
+    podio: { aciertos: coinciden(3), de: Math.min(3, filas.length) },
+    top5: { aciertos: coinciden(5), de: Math.min(5, filas.length) },
+    top10: { aciertos: coinciden(10), de: Math.min(10, filas.length) },
+  };
+}
+
+// Atletas que quedaron mejor de lo previsto (puesto real menor que el previsto), de mayor a menor mejora.
+export function superaronPrediccion(filas, maximo = 10) {
+  return filas
+    .filter((f) => Number.isInteger(f.posicionReal) && f.posicionReal < f.posicionPrevista)
+    .map((f) => ({ atleta: f.atleta, club: f.club, posicionPrevista: f.posicionPrevista, posicionReal: f.posicionReal, mejora: f.posicionPrevista - f.posicionReal }))
+    .sort((a, b) => b.mejora - a.mejora || a.posicionReal - b.posicionReal)
+    .slice(0, maximo);
 }

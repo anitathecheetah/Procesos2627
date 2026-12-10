@@ -1,6 +1,6 @@
 // Presentación de la predicción: solo construye el DOM. No hace peticiones (eso es api.js).
 import { el, estadoVacio, tabla, formatearFecha, enlaceAtleta } from "./dom.js";
-import { porcentaje, textoRango, textoDiferencia, anchoBarra } from "./formatoPrediccion.js";
+import { porcentaje, textoRango, textoDiferencia, anchoBarra, posicionX, textoAcierto, textosAciertos } from "./formatoPrediccion.js";
 import { VACIOS } from "./vacios.js";
 import { pruebaEncajaConSexo } from "./categorias.js";
 
@@ -60,6 +60,80 @@ function celdaProbabilidad(probabilidad, clase) {
   return celda;
 }
 
+const SVG = "http://www.w3.org/2000/svg";
+const FILAS_GRAFICO = 25; // el gráfico muestra los primeros de la predicción; la tabla trae a todos
+const ALTO_FILA = 22;
+const MARGEN_IZQ = 150;
+const ANCHO_AREA = 460;
+
+function svg(etiqueta, atributos = {}, texto) {
+  const nodo = document.createElementNS(SVG, etiqueta);
+  for (const [k, v] of Object.entries(atributos)) nodo.setAttribute(k, String(v));
+  if (texto !== undefined) nodo.textContent = texto;
+  return nodo;
+}
+
+// Gráfico de rangos: por atleta, línea fina del rango 10–90 %, barra gruesa del 25–75 %, punto en la mediana
+// y, con resultado real, un rombo cuyo color y forma dicen si cayó en el rango intermedio, el amplio o fuera.
+export function construirGraficoRangos(datos) {
+  const filas = datos.filas.filter((f) => f.percentiles).slice(0, FILAS_GRAFICO);
+  const n = datos.filas.length;
+  const retro = datos.retrospectiva;
+  const alto = filas.length * ALTO_FILA + 28;
+  const dibujo = svg("svg", { viewBox: `0 0 ${MARGEN_IZQ + ANCHO_AREA + 20} ${alto}`, class: "grafico-rangos", role: "img",
+    "aria-label": `Rango previsto de cada uno de los ${filas.length} primeros atletas${retro ? " y su puesto real" : ""}. Los mismos datos están en la tabla.` });
+  const x = (puesto) => MARGEN_IZQ + posicionX(puesto, n, ANCHO_AREA);
+  [1, Math.round(n / 4), Math.round(n / 2), Math.round((3 * n) / 4), n].filter((v, i, a) => v >= 1 && a.indexOf(v) === i).forEach((puesto) => {
+    dibujo.append(svg("line", { x1: x(puesto), x2: x(puesto), y1: 14, y2: alto - 4, class: "rejilla" }));
+    dibujo.append(svg("text", { x: x(puesto), y: 10, class: "eje", "text-anchor": "middle" }, String(puesto)));
+  });
+  filas.forEach((f, i) => {
+    const y = 20 + i * ALTO_FILA + ALTO_FILA / 2;
+    const nombre = f.atleta.nombre.length > 22 ? `${f.atleta.nombre.slice(0, 21)}…` : f.atleta.nombre;
+    dibujo.append(svg("text", { x: MARGEN_IZQ - 8, y: y + 4, class: "nombre", "text-anchor": "end" }, nombre));
+    dibujo.append(svg("line", { x1: x(f.rango[0]), x2: x(f.rango[1]), y1: y, y2: y, class: "rango-amplio" }));
+    dibujo.append(svg("line", { x1: x(f.percentiles.p25), x2: x(f.percentiles.p75), y1: y, y2: y, class: "rango-medio" }));
+    dibujo.append(svg("circle", { cx: x(f.percentiles.p50), cy: y, r: 3.5, class: "mediana" }));
+    if (retro && Number.isInteger(f.posicionReal)) {
+      const cx = x(f.posicionReal);
+      const marca = svg("path", { d: `M${cx} ${y - 6} L${cx + 6} ${y} L${cx} ${y + 6} L${cx - 6} ${y} Z`, class: `real real-${f.acierto}` });
+      marca.append(svg("title", {}, `${f.atleta.nombre}: puesto real ${f.posicionReal}, ${textoAcierto(f.acierto)}`));
+      dibujo.append(marca);
+    }
+  });
+  return dibujo;
+}
+
+function leyendaGrafico(retro) {
+  const items = [["rango-amplio", "Rango 10–90 %"], ["rango-medio", "Rango 25–75 %"], ["mediana", "Mediana"]];
+  if (retro) items.push(["real-intermedio", "Real: rango intermedio"], ["real-amplio", "Real: rango amplio"], ["real-fuera", "Real: fuera"]);
+  const lista = el("ul", undefined, { className: "leyenda-rangos" });
+  for (const [clase, texto] of items) {
+    const marca = el("span", undefined, { className: `muestra-leyenda ${clase}` });
+    marca.setAttribute("aria-hidden", "true");
+    const li = el("li");
+    li.append(marca, document.createTextNode(` ${texto}`));
+    lista.append(li);
+  }
+  return lista;
+}
+
+// Resumen de aciertos y lista de quienes superaron la predicción (solo con resultado real).
+function construirComparacion(datos) {
+  const caja = el("div", undefined, { className: "comparacion-prediccion" });
+  caja.append(el("h3", "Aciertos de la predicción"));
+  const lista = el("ul", undefined, { className: "aciertos" });
+  for (const linea of textosAciertos(datos.aciertos)) lista.append(el("li", linea));
+  caja.append(lista, el("h3", "Superaron la predicción"));
+  if (!datos.superaron.length) {
+    caja.append(el("p", "Nadie quedó por encima de lo previsto.", { className: "suave" }));
+  } else {
+    caja.append(tabla(["Atleta", "Club", "Previsto", "Real", "Mejora"],
+      datos.superaron.map((s) => [enlaceAtleta(s.atleta.nombre, s.atleta.id), s.club?.nombre ?? "", s.posicionPrevista, s.posicionReal, `+${s.mejora}`])));
+  }
+  return caja;
+}
+
 // Nodos con el resumen y la tabla de una predicción (se usa en la tarjeta de predicción y en la página de cada prueba).
 export function construirPrediccion(datos) {
   if (!datos.filas.length) return [estadoVacio(VACIOS.prediccion)];
@@ -81,7 +155,13 @@ export function construirPrediccion(datos) {
     : datos.base ? `lista de salida: ${datos.base.nombre} (${formatearFecha(datos.base.fecha)})` : "lista de salida: los mejores del ranking (aproximación)";
   const resumen = [`${datos.filas.length} atletas`, origen, `${datos.simulaciones.toLocaleString("es-ES")} simulaciones`];
   if (retro && datos.errorMedio !== null) resumen.push(`error medio de ${String(datos.errorMedio).replace(".", ",")} puestos respecto al resultado real`);
-  const nodos = [el("p", resumen.join(" · "), { className: "suave" }), tabla(cabeceras, filas)];
+  const nodos = [el("p", resumen.join(" · "), { className: "suave" })];
+  if (filas.length && datos.filas[0].percentiles) {
+    const aviso = datos.filas.length > FILAS_GRAFICO ? ` (los ${FILAS_GRAFICO} primeros de ${datos.filas.length}; la tabla trae a todos)` : "";
+    nodos.push(el("h3", `Rango previsto${retro ? " y puesto real" : ""}${aviso}`), leyendaGrafico(retro), construirGraficoRangos(datos));
+  }
+  if (retro && datos.aciertos) nodos.push(construirComparacion(datos));
+  nodos.push(tabla(cabeceras, filas));
   if (datos.filas.some((f) => f.sinHistorial)) nodos.push(el("p", "* Sin Elo en este deporte: parte del Elo inicial (1500) y su predicción es menos fiable.", { className: "suave pequeno" }));
   return nodos;
 }
