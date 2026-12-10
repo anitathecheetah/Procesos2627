@@ -36,7 +36,7 @@ test("el texto y los botones cumplen WCAG AA (4.5:1) sobre fondo, tarjetas y sup
       assert.ok(c >= 4.5, `--${texto} sobre --${fondo}: ${c.toFixed(2)}`);
     }
   }
-  assert.ok(contraste("#ffffff", v.boton) >= 4.5, "texto blanco sobre el botón");
+  assert.ok(contraste(v["sobre-boton"], v.boton) >= 4.5, "texto del botón sobre el botón");
 });
 
 test("las tarjetas se distinguen del fondo por tono y por borde", () => {
