@@ -11,7 +11,7 @@ export function conTodosLosParciales(splits) {
 export function acumulados(splits) {
   return conTodosLosParciales(splits).map((f) => {
     let suma = 0;
-    return { id: f.id, nombre: f.nombre, club: f.club, comunidad: f.comunidad, acumulados: f.tiempos.map((t) => (suma += t)) };
+    return { id: f.id, nombre: f.nombre, club: f.club, comunidad: f.comunidad, posicion: f.posicion ?? null, acumulados: f.tiempos.map((t) => (suma += t)) };
   });
 }
 
@@ -21,7 +21,7 @@ export function acumulados(splits) {
 export function retrasosPorSegmento(splits) {
   const series = acumulados(splits);
   const lideres = Array.from({ length: SEGMENTOS }, (_, i) => Math.min(...series.map((s) => s.acumulados[i])));
-  return series.map((s) => ({ id: s.id, nombre: s.nombre, club: s.club, comunidad: s.comunidad, retrasos: s.acumulados.map((a, i) => a - lideres[i]) }));
+  return series.map((s) => ({ id: s.id, nombre: s.nombre, club: s.club, comunidad: s.comunidad, posicion: s.posicion, retrasos: s.acumulados.map((a, i) => a - lideres[i]) }));
 }
 
 // Puesto de cada atleta tras cada segmento, según el tiempo acumulado. El 1 es el más rápido; con empate en el tiempo,
@@ -29,7 +29,7 @@ export function retrasosPorSegmento(splits) {
 export function posicionesPorSegmento(splits) {
   const series = acumulados(splits);
   return series.map((s) => ({
-    id: s.id, nombre: s.nombre, club: s.club, comunidad: s.comunidad,
+    id: s.id, nombre: s.nombre, club: s.club, comunidad: s.comunidad, posicion: s.posicion,
     puestos: s.acumulados.map((a, i) => 1 + series.filter((o) => o.acumulados[i] < a).length),
   }));
 }
@@ -124,3 +124,6 @@ export function separarEtiquetas(alturas, hueco, minimo, maximo) {
 export function clubesDe(series) {
   return [...new Set(series.map((s) => s.club).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
 }
+
+// Texto de un atleta en el gráfico: «2. David Pérez» (puesto final y nombre). Sin puesto, solo el nombre.
+export const etiquetaSerie = (serie) => (Number.isInteger(serie.posicion) ? `${serie.posicion}. ${serie.nombre}` : serie.nombre);

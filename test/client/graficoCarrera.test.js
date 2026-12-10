@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { construirSplits } from "../../client/js/segmentos.js";
-import { conTodosLosParciales, acumulados, retrasosPorSegmento, posicionesPorSegmento, marcasDePosicion, marcasDeRetraso, estaResaltada, clubesDe, tonoDeSerie, tipoDeSegmento, separarEtiquetas, marcasEnRango, PASOS_TIEMPO, PASOS_PUESTO } from "../../client/js/graficoCarrera.js";
+import { conTodosLosParciales, acumulados, retrasosPorSegmento, posicionesPorSegmento, marcasDePosicion, marcasDeRetraso, estaResaltada, clubesDe, tonoDeSerie, tipoDeSegmento, separarEtiquetas, etiquetaSerie, marcasEnRango, PASOS_TIEMPO, PASOS_PUESTO } from "../../client/js/graficoCarrera.js";
 
 const f = (id, nombre, parciales, estado = "finalizado", club = "Norte") =>
   ({ estado, posicion: 1, parciales, tiempoTotal: parciales?.reduce((a, b) => a + b, 0) ?? 3000, dorsal: id, atleta: { id, nombre }, club: club ? { nombre: club } : null });
@@ -157,4 +157,13 @@ test("las marcas de un tramo ampliado cubren el rango con pasos redondos y como 
     assert.equal(marcas[0], minimo);
     assert.equal(marcas.at(-1), tope);
   }
+});
+
+test("las series llevan el puesto final y la etiqueta es «2. Nombre»", () => {
+  const clas = [{ ...f("1", "Ana", [600, 30, 1900, 25, 1080]), posicion: 2 }, { ...f("2", "Beto", [540, 20, 1950, 30, 1100]), posicion: 1 }];
+  const s = construirSplits(clas);
+  assert.deepEqual(retrasosPorSegmento(s).map((x) => etiquetaSerie(x)), ["2. Ana", "1. Beto"]);
+  assert.deepEqual(posicionesPorSegmento(s).map((x) => x.posicion), [2, 1]);
+  assert.equal(etiquetaSerie({ nombre: "Sin puesto", posicion: null }), "Sin puesto");
+  assert.equal(etiquetaSerie({ nombre: "Sin puesto" }), "Sin puesto");
 });
