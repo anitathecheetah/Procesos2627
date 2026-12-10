@@ -114,6 +114,7 @@ Cada prueba importada se trata como duelos entre todos los participantes según 
 - [Comunidad autónoma de la licencia](docs/comunidades.md)
 - [Navegación: barra lateral y paneles](docs/navegacion.md)
 - [Sistema de color y temas claro y oscuro](docs/sistema-color.md)
+- [Accesibilidad y pantallas pequeñas](docs/accesibilidad.md)
 
 ## Licencia
 

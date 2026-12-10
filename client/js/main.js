@@ -4,6 +4,7 @@ import {
   mostrarEstado, mostrarMensaje, alEnviar, mostrarSesion, alPulsarSalir,
   alPulsarEliminarCuenta, confirmar, mostrarAdministracion, mostrarAvisoAdmin,
 } from "./ui.js";
+import "./saltarAlContenido.js";
 import "./resultados.js";
 import "./buscadorAtletas.js";
 import "./prediccion.js";

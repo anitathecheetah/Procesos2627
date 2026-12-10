@@ -348,3 +348,18 @@ a.enlace-atleta:focus-visible { outline: 2px solid var(--acento); outline-offset
 .repeticion-retraso { text-align: right; font-variant-numeric: tabular-nums; font-size: .85rem; color: var(--suave); }
 .repeticion-barra { position: absolute; left: 0; bottom: 0; height: 3px; width: var(--ancho, 0%); background: var(--acento); transition: width .9s ease; }
 @media (prefers-reduced-motion: reduce) { .repeticion-fila, .repeticion-barra { transition: none; } }
+
+/* Accesibilidad y pantallas táctiles (PBI-53) */
+.saltar { position: absolute; left: .5rem; top: -4rem; z-index: 100; padding: .5rem .9rem; background: var(--boton); color: #fff; border-radius: .4rem; text-decoration: none; font-weight: 600; }
+.saltar:focus { top: .5rem; }
+main:focus { outline: none; } /* el foco llega por programa desde «Saltar al contenido»: no hace falta recuadro */
+@media (pointer: coarse) {
+  button, select, input:not([type="checkbox"], [type="radio"], [type="range"]), .pestana, .menu a { min-height: 2.75rem; }
+  input[type="checkbox"], input[type="radio"] { width: 1.25rem; height: 1.25rem; }
+}
+@media (max-width: 40rem) {
+  .repeticion-fila { grid-template-columns: 2.25rem minmax(0, 1fr) 4.5rem; }
+  .repeticion-club { display: none; }
+  .repeticion-controles { flex-wrap: wrap; }
+  .barra-herramientas { flex-wrap: wrap; }
+}
