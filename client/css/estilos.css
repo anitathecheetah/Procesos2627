@@ -316,3 +316,22 @@ a.enlace-atleta:focus-visible { outline: 2px solid var(--acento); outline-offset
 /* Formulario de la liga: el cuadro de texto ocupa todo el ancho */
 .filtros label.ancho { flex: 1 1 100%; }
 .filtros label.ancho textarea { width: 100%; font-family: inherit; }
+
+/* Gráfico de rangos de la predicción (PBI-34) */
+.grafico-rangos { width: 100%; max-width: 40rem; height: auto; display: block; }
+.grafico-rangos .rejilla { stroke: var(--borde); stroke-width: 1; stroke-dasharray: 2 3; }
+.grafico-rangos .eje, .grafico-rangos .nombre { fill: var(--suave); font-size: 10px; }
+.grafico-rangos .nombre { fill: var(--texto); }
+.grafico-rangos .rango-amplio, .muestra-leyenda.rango-amplio { stroke: var(--suave); stroke-width: 2; }
+.grafico-rangos .rango-medio, .muestra-leyenda.rango-medio { stroke: var(--acento); stroke-width: 7; stroke-linecap: round; }
+.grafico-rangos .mediana, .muestra-leyenda.mediana { fill: var(--texto); }
+.grafico-rangos .real { stroke: var(--fondo); stroke-width: 1.5; }
+.real-intermedio { fill: var(--exito); }
+.real-amplio { fill: var(--aviso); }
+.real-fuera { fill: var(--error); }
+.leyenda-rangos { display: flex; flex-wrap: wrap; gap: .25rem 1rem; list-style: none; padding: 0; margin: 0 0 .5rem; font-size: .85rem; color: var(--suave); }
+.muestra-leyenda { display: inline-block; width: .8rem; height: .8rem; vertical-align: middle; border-radius: 50%; }
+.muestra-leyenda.rango-amplio, .muestra-leyenda.rango-medio { height: 0; width: 1.2rem; border-radius: 0; border-top: 3px solid var(--suave); background: none; }
+.muestra-leyenda.rango-medio { border-top: 6px solid var(--acento); }
+.muestra-leyenda.real-intermedio, .muestra-leyenda.real-amplio, .muestra-leyenda.real-fuera { border-radius: 0; transform: rotate(45deg) scale(.75); }
+.aciertos { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; list-style: none; padding: 0; margin: 0 0 1rem; }

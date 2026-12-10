@@ -1,7 +1,7 @@
 // Predicción de posiciones (PBI-26): simulación a partir del Elo y servicio con lista de salida.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { generador, simular, crearServicioPrediccion } from "../../server/logic/prediccion.js";
+import { generador, simular, crearServicioPrediccion, clasificarAcierto, resumenAciertos, superaronPrediccion } from "../../server/logic/prediccion.js";
 import { crearServicioRanking } from "../../server/logic/ranking.js";
 import { crearServicioConvocatorias } from "../../server/logic/convocatorias.js";
 import { crearServicioImportacion } from "../../server/logic/importacion.js";
@@ -161,4 +161,47 @@ test("con una carrera futura se predice a TODOS los de su lista de salida; quien
   await assert.rejects(prediccion.predecir("duatlon", { convocatoria: carrera.id, retrospectiva: "true" }), codigo("DATOS_INVALIDOS"));
   await assert.rejects(prediccion.predecir("triatlon", { convocatoria: carrera.id }), codigo("DATOS_INVALIDOS"));
   await assert.rejects(prediccion.predecir("duatlon", { convocatoria: "no-existe" }), codigo("NO_ENCONTRADO"));
+});
+
+test("los percentiles 25, 50 y 75 van ordenados y dentro del rango del 80 %", () => {
+  const r = simular(Array.from({ length: 8 }, (_, i) => ({ id: `a${i}`, rating: 1500 - i * 40 })), { simulaciones: 2000 });
+  for (const f of r) {
+    const { p25, p50, p75 } = f.percentiles;
+    assert.ok(f.rango[0] <= p25 && p25 <= p50 && p50 <= p75 && p75 <= f.rango[1], JSON.stringify(f));
+  }
+});
+
+test("clasificarAcierto distingue rango intermedio, amplio, fuera y quien no terminó", () => {
+  const f = (real) => ({ posicionReal: real, rango: [2, 10], percentiles: { p25: 4, p50: 6, p75: 8 } });
+  assert.equal(clasificarAcierto(f(5)), "intermedio");
+  assert.equal(clasificarAcierto(f(4)), "intermedio");
+  assert.equal(clasificarAcierto(f(3)), "amplio");
+  assert.equal(clasificarAcierto(f(10)), "amplio");
+  assert.equal(clasificarAcierto(f(1)), "fuera");
+  assert.equal(clasificarAcierto(f(11)), "fuera");
+  assert.equal(clasificarAcierto(f(null)), null);
+});
+
+test("resumenAciertos cuenta ganador, podio, top 5 y top 10", () => {
+  // previsto 1..6; real: el 2 gana, el 1 es tercero, el 3 es 2º, el 6 es 4º, el 4 es 5º, el 5 es 6º
+  const reales = [3, 1, 2, 5, 6, 4];
+  const filas = reales.map((r, i) => ({ posicionPrevista: i + 1, posicionReal: r }));
+  const r = resumenAciertos(filas);
+  assert.equal(r.ganador, false);
+  assert.deepEqual(r.podio, { aciertos: 3, de: 3 });
+  assert.deepEqual(r.top5, { aciertos: 4, de: 5 });
+  assert.deepEqual(r.top10, { aciertos: 6, de: 6 });
+  assert.equal(resumenAciertos(filas.map((f) => ({ ...f, posicionReal: f.posicionPrevista }))).ganador, true);
+  assert.equal(resumenAciertos(filas.map((f) => ({ ...f, posicionReal: null }))).ganador, null);
+});
+
+test("superaronPrediccion lista a quienes quedaron mejor de lo previsto, de más a menos mejora", () => {
+  const a = (n) => ({ id: n, nombre: n });
+  const filas = [
+    { atleta: a("A"), club: null, posicionPrevista: 1, posicionReal: 3 },
+    { atleta: a("B"), club: null, posicionPrevista: 5, posicionReal: 2 },
+    { atleta: a("C"), club: null, posicionPrevista: 6, posicionReal: 4 },
+    { atleta: a("D"), club: null, posicionPrevista: 7, posicionReal: null },
+  ];
+  assert.deepEqual(superaronPrediccion(filas).map((x) => [x.atleta.nombre, x.mejora]), [["B", 3], ["C", 2]]);
 });
