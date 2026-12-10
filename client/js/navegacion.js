@@ -42,7 +42,7 @@ function mostrarSeccion() {
     formulario.querySelector("input")?.focus({ preventScroll: true });
   }
   document.getElementById("tarjeta-restablecer").hidden = !tokenDeRecuperacion(location.hash);
-  document.title = activa === "inicio" ? "Parcial" : `${tituloDeSeccion(activa)} · Parcial`;
+  document.title = activa === "inicio" ? "TriElo" : `${tituloDeSeccion(activa)} · TriElo`;
   cerrarMenu();
   cerrarMenuUsuario();
 }
