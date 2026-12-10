@@ -34,6 +34,14 @@ Sobre las pestañas hay un selector de **distancias de la prueba**, y de ellas s
 - Los colores salen de las variables del tema (`--suave`, `--acento`, `--borde`), así que se ve igual de bien en claro y en oscuro.
 - Los cálculos están en `client/js/graficoCarrera.js` (sin DOM, con pruebas) y el SVG en `client/js/vistaGraficoCarrera.js`.
 
+## Repetición animada
+
+- La pestaña **Repetición** reproduce la carrera segmento a segmento: el orden de los atletas en la salida y tras cada uno de los cinco segmentos, con su puesto y su retraso respecto al líder. Las filas se desplazan a su nuevo puesto con una transición (sin movimiento si el sistema pide reducirlo).
+- Controles: reproducir/pausa, volver a la salida, velocidad (0,5×, 1×, 2×, 4×) y un deslizador para ir a cualquier momento con el teclado. Una línea de texto (`role="status"`) cuenta quién lidera y quién abandona en cada momento.
+- Entran los finalistas con los cinco parciales y los que abandonaron con algún parcial válido. Un abandono **desaparece en el segmento en el que deja de tener parciales**: con dos parciales sale tras el segundo. Los finalistas con parciales incompletos no se pueden seguir y quedan fuera, igual que en los gráficos.
+- Con empate en el tiempo acumulado comparten puesto (1, 1, 3). Se enseñan los 20 primeros del orden.
+- Los cálculos están en `client/js/repeticion.js` (sin DOM, con pruebas) y el DOM en `client/js/vistaRepeticion.js`.
+
 ## Pendiente (hito S2 Hito 4)
 
-Gráfico «Posiciones», comparar atletas, análisis por clubes, predicción visual con rangos, configuración de distancias y ritmos, y la repetición animada.
+Nada de este hito: el gráfico «Posiciones», comparar atletas, el análisis por clubes, la predicción visual con rangos, la configuración de distancias y ritmos y la repetición animada ya están hechos.

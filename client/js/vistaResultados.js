@@ -9,6 +9,7 @@ import { nombreDeporte, claseDeporte } from "./deportes.js";
 import { crearPestanas } from "./pestanas.js";
 import { migasDeCarreras } from "./migas.js";
 import { panelGraficoCarrera, panelGraficoPosiciones } from "./vistaGraficoCarrera.js";
+import { panelRepeticion } from "./vistaRepeticion.js";
 import { panelResumen, panelSplits, panelPrediccion, crearAjusteDistancias } from "./vistaCarrera.js";
 import { resumenCarrera } from "./segmentos.js";
 import { crearComparador } from "./vistaComparar.js";
@@ -195,6 +196,7 @@ export function mostrarDetallePrueba({ prueba, clasificacion, mejoresSegmentos }
       { id: "splits", titulo: "Splits", contenido: () => panelSplits(datos, opciones) },
       { id: "carrera", titulo: "Carrera", contenido: () => panelGraficoCarrera(datos) },
       { id: "posiciones", titulo: "Posiciones", contenido: () => panelGraficoPosiciones(datos) },
+      { id: "repeticion", titulo: "Repetición", contenido: () => panelRepeticion(datos) },
       { id: "comparar", titulo: "Comparar", contenido: comparador.nodos },
       { id: "clasificacion", titulo: "Clasificación", contenido: clasificacionNodos },
       { id: "clubes", titulo: "Clubes", contenido: () => panelClubes(datos) },
