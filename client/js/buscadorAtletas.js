@@ -3,7 +3,8 @@
 import { buscarAtletas } from "./api.js";
 import { atletaDeHash } from "./resumenInicio.js";
 import { hashDeFicha } from "./datosCuenta.js";
-import { el } from "./dom.js";
+import { el, estadoVacio } from "./dom.js";
+import { VACIOS } from "./vacios.js";
 
 const formulario = document.getElementById("form-buscar-atleta");
 const lista = document.getElementById("lista-atletas");
@@ -21,7 +22,7 @@ async function buscar(q) {
         li.append(el("a", a.nombre, { href: hashDeFicha(a.id) }), el("span", ` · ${a.anioNacimiento}`, { className: "suave" }));
         return li;
       })
-      : [el("li", "No se ha encontrado ningún atleta.", { className: "vacio" })]));
+      : [estadoVacio(VACIOS.atletas, "li")]));
   } catch (error) {
     aviso(error.message || "No se pudo buscar.");
   }

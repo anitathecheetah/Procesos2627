@@ -8,7 +8,8 @@ import {
 } from "./graficoCarrera.js";
 import { banderaSvg } from "./insignias.js";
 import { hashDeFicha } from "./datosCuenta.js";
-import { el, formatearTiempoCorto } from "./dom.js";
+import { el, estadoVacio, formatearTiempoCorto } from "./dom.js";
+import { VACIOS } from "./vacios.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 const svg = (etiqueta, atributos = {}, texto) => {
@@ -62,7 +63,7 @@ function panelGrafico(tipo, { prueba, clasificacion }) {
   const titulo = el("h4", g.titulo);
   const explicacion = el("p", g.explicacion, { className: "suave" });
   if (series.length < 2) {
-    return [titulo, explicacion, el("p", "Hacen falta al menos dos finalistas con todos los parciales para dibujar el gráfico.", { className: "vacio" })];
+    return [titulo, explicacion, estadoVacio(VACIOS.parciales)];
   }
 
   const nombres = NOMBRES_PARCIALES[prueba.deporte] ?? Array.from({ length: SEGMENTOS }, (_, i) => `Segmento ${i + 1}`);

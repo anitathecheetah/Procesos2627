@@ -20,7 +20,7 @@ La web se organiza en **secciones**, cada una en su propio panel. Se cambia de s
 - **Accesibilidad.** La barra es un `nav` con etiqueta, la sección activa lleva `aria-current="page"` y el botón de menú indica `aria-expanded`. Hay un enlace «Saltar al contenido» y, en general, la revisión está en [accesibilidad.md](accesibilidad.md). Todo lo que se puede pulsar o escribir muestra un contorno al recibir el foco con el teclado (`:focus-visible`).
 - **Tema.** Un botón de la barra lateral cambia entre tema claro y oscuro: ver [Sistema de color y temas](sistema-color.md).
 - **Tablas.** La cabecera se queda fija al desplazarse dentro de la tabla y las filas tienen más separación.
-- **Estados vacíos.** Cuando una lista no tiene datos (pruebas, convocatorias, ranking) se muestra el mensaje y un enlace a otra sección con algo que ver. Si los filtros de Carreras no dejan ninguna prueba, el aviso incluye el botón «Quitar los filtros». La predicción sin atletas enlaza al ranking. Los textos y destinos están en `client/js/vacios.js`, con pruebas en `test/client/vacios.test.js`.
+- **Estados vacíos.** Cuando una lista no tiene datos (pruebas, convocatorias, ranking) se muestra el mensaje y un enlace a otra sección con algo que ver. Si los filtros de Carreras no dejan ninguna prueba, el aviso incluye el botón «Quitar los filtros». La predicción sin atletas enlaza al ranking. También tienen mensaje y acción la búsqueda de atletas sin resultados (lleva al ranking), una prueba sin finalistas y los gráficos o la repetición sin parciales suficientes (llevan a Carreras). Los textos y destinos están en `client/js/vacios.js`, con pruebas en `test/client/vacios.test.js`.
 
 ## Código
 
