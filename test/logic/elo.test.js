@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { esperado, actualizarCarrera, RATING_INICIAL, K } from "../../server/logic/elo.js";
+import { esperado, actualizarCarrera, RATING_INICIAL, K, K_PROVISIONAL, PESO_RIVAL_PROVISIONAL } from "../../server/logic/elo.js";
 
 const casi = (a, b, tol = 1e-9) => assert.ok(Math.abs(a - b) < tol, `${a} no es ${b}`);
 const carrera = (...ids) => ids.map((atletaId, i) => ({ atletaId, posicion: i + 1 }));
@@ -58,4 +58,26 @@ test("el orden de los participantes en la lista no cambia el resultado", () => {
 test("ERROR/límite: con menos de 2 participantes no hay duelos y no cambia nada", () => {
   assert.equal(actualizarCarrera(new Map(), []).size, 0);
   assert.equal(actualizarCarrera(new Map(), carrera("solo")).size, 0);
+});
+
+test("con kDe, un atleta con K mayor se mueve proporcionalmente más y el otro igual", () => {
+  const base = actualizarCarrera(new Map(), carrera("a", "b"));
+  const r = actualizarCarrera(new Map(), carrera("a", "b"), { kDe: (id) => (id === "a" ? K_PROVISIONAL : K) });
+  casi(r.get("a").despues - RATING_INICIAL, 2 * (base.get("a").despues - RATING_INICIAL));
+  casi(r.get("b").despues, base.get("b").despues);
+});
+
+test("con pesoRival, quien se mide a un provisional gana o pierde menos, y el provisional no se ve afectado", () => {
+  const base = actualizarCarrera(new Map(), carrera("vet", "nuevo"));
+  const r = actualizarCarrera(new Map(), carrera("nuevo", "vet"), { pesoRival: (id) => (id === "nuevo" ? PESO_RIVAL_PROVISIONAL : 1) });
+  casi(r.get("vet").despues - RATING_INICIAL, -(K / 2) * PESO_RIVAL_PROVISIONAL, 1e-9); // pierde la mitad contra un provisional
+  casi(r.get("nuevo").despues - RATING_INICIAL, K / 2); // el provisional gana lo mismo
+  assert.ok(base.get("vet").despues - RATING_INICIAL > 0);
+});
+
+test("sin opciones el resultado es el de siempre (K fijo, suma 0)", () => {
+  const ratings = new Map([["a", 1650], ["b", 1480]]);
+  const con = actualizarCarrera(ratings, carrera("b", "a"), { kDe: () => K, pesoRival: () => 1 });
+  const sin = actualizarCarrera(ratings, carrera("b", "a"));
+  for (const id of ["a", "b"]) casi(con.get(id).despues, sin.get(id).despues);
 });

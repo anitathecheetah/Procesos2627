@@ -38,7 +38,9 @@ const VACIO = { atletas: VACIOS.rankingAtletas, clubes: VACIOS.rankingClubes };
 function filaDeAtleta(f) {
   const variacion = el("span", textoVariacion(f.ultimoCambio), { className: claseCambioElo(f.ultimoCambio) });
   variacion.title = typeof f.ultimoCambio === "number" ? "Cambio de Elo en su última prueba" : "";
-  return [f.posicion, enlaceAtleta(f.atleta.nombre, f.atleta.id), f.club, f.comunidad, f.rating, variacion, f.pruebas];
+  const elo = el("span", f.provisional ? `${f.rating} *` : String(f.rating));
+  if (f.provisional) elo.title = "Provisional: pocas pruebas en este deporte, su Elo todavía se mueve más rápido";
+  return [f.posicion, enlaceAtleta(f.atleta.nombre, f.atleta.id), f.club, f.comunidad, elo, variacion, f.pruebas];
 }
 function filaDeClub(f) {
   const mejores = el("span");
